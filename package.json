@@ -7,7 +7,7 @@
     "test": "vp node --test scripts/setup-global-skills.test.ts",
     "lint:markdown": "markdownlint '**/*.md' '.agents/**/*.md'",
     "lint:skills": "./scripts/lint-skills.sh",
-    "setup:skills": "./scripts/setup-global-skills.sh",
+    "setup:skills": "vp node -- scripts/setup-global-skills.ts",
     "update:skills": "vpx skills update --global",
     "update:all": "taze --include-locked --interactive",
     "prepare": "husky"

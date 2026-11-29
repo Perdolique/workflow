@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import type { ExecException } from 'node:child_process'
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 
 interface Skill {
@@ -37,24 +38,28 @@ interface Failure extends ExecException {
 }
 
 const exec = promisify(execFile)
-const scriptUrl = new URL('setup-global-skills.sh', import.meta.url)
+const windows = process.platform === 'win32'
+const launcher = windows ? 'setup-global-skills.ps1' : 'setup-global-skills.sh'
+const scriptUrl = new URL(launcher, import.meta.url)
 const script = fileURLToPath(scriptUrl)
+const shell = windows ? 'powershell.exe' : '/bin/sh'
+const shellArgs = windows ? ['-NoProfile', '-NonInteractive', '-File', script] : [script]
 
 async function fixture(t: TestContext) {
-  const directory = await mkdtemp('/tmp/workflow-setup-test-')
+  const tempDirectory = process.platform === 'darwin' ? '/tmp' : tmpdir()
+  const prefix = join(tempDirectory, 'workflow-setup-test-')
+  const directory = await mkdtemp(prefix)
 
   t.after(() => rm(directory, {
     recursive: true,
     force: true
   }))
 
-  const bin = join(directory, 'bin')
+  const fake = join(directory, 'fake-cli.mjs')
   const statePath = join(directory, 'state.json')
   const callsPath = join(directory, 'calls.jsonl')
-  const preload = join(directory, 'preload.ts')
+  const preload = join(directory, 'preload.mjs')
   const config = join(directory, '.playwright', 'cli.config.json')
-
-  await mkdir(bin)
 
   const state: State = {
     skills: [{
@@ -72,7 +77,19 @@ async function fixture(t: TestContext) {
   await save()
 
   await writeFile(preload, `
+import childProcess from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+const homeVariable = process.platform === 'win32' ? 'USERPROFILE' : 'HOME';
+process.env[homeVariable] = process.env.TEST_HOME;
+
+const fake = fileURLToPath(new URL('./fake-cli.mjs', import.meta.url));
+const spawn = childProcess.spawn;
+childProcess.spawn = (program, args, options) => spawn(process.execPath, [fake, program, ...args], options);
+syncBuiltinESMExports();
+
 if (process.env.TEST_TTY) process.stdout.isTTY = true;
 globalThis.fetch = async () => {
   const state = JSON.parse(readFileSync(process.env.TEST_STATE));
@@ -81,16 +98,9 @@ globalThis.fetch = async () => {
 };
 `)
 
-  const fake = `#!${process.execPath}
+  await writeFile(fake, `
 import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
-import { basename } from 'node:path';
-import { spawnSync } from 'node:child_process';
-const program = basename(process.argv[1]);
-const args = process.argv.slice(2);
-if (program === 'vp' && args[0] === 'node') {
-  if (args[1] !== '--') throw new Error('Missing vp argument separator');
-  process.exit(spawnSync(process.execPath, args.slice(1), { stdio: 'inherit' }).status ?? 1);
-}
+const [, , program, ...args] = process.argv;
 const state = JSON.parse(readFileSync(process.env.TEST_STATE));
 const invocation = [program, ...args];
 appendFileSync(process.env.TEST_CALLS, JSON.stringify(invocation) + '\\n');
@@ -120,22 +130,16 @@ if (program === 'vpx' && args[1] === 'ls') {
   console.log('browser checked');
 } else throw new Error('Unexpected command: ' + invocation.join(' '));
 writeFileSync(process.env.TEST_STATE, JSON.stringify(state));
-`
+`)
 
-  for (const name of ['vp', 'vpx', 'playwright-cli']) {
-    const path = join(bin, name)
-
-    await writeFile(path, fake)
-    await chmod(path, 0o755)
-  }
+  const preloadUrl = pathToFileURL(preload)
 
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    HOME: directory,
-    PATH: `${bin}:${process.env.PATH}`,
+    TEST_HOME: directory,
     TEST_STATE: statePath,
     TEST_CALLS: callsPath,
-    NODE_OPTIONS: `--import=${preload}`
+    NODE_OPTIONS: `--import=${preloadUrl.href}`
   }
 
   const run = async (args: string[] = []): Promise<Result> => {
@@ -144,7 +148,10 @@ writeFileSync(process.env.TEST_STATE, JSON.stringify(state));
     let result: Result
 
     try {
-      const output = await exec('/bin/sh', [script, ...args], { env })
+      const output = await exec(shell, [...shellArgs, ...args], {
+        cwd: directory,
+        env
+      })
 
       result = {
         stdout: output.stdout,
@@ -284,7 +291,7 @@ for (const failure of ['vpx skills ls', 'vpx skills add', 'vpx skills update', '
     assert.match(result.log, /diagnostic 0\n/)
     assert.doesNotMatch(result.stderr, /diagnostic 0\n/)
     assert.match(result.stderr, /diagnostic 44/)
-    assert.match(result.stderr, /Log: \/tmp\//)
+    assert.match(result.stderr, /Log: .+[/\\]workflow-setup-[^/\\]+[/\\]setup\.log/)
   })
 }
 
@@ -329,6 +336,6 @@ test('verbose, terminal progress and help keep working', async t => {
   const help = await f.run(['--help'])
 
   assert.equal(help.code, 0)
-  assert.equal(help.stdout, 'Usage: setup-global-skills.sh [--verbose]\n')
+  assert.equal(help.stdout, `Usage: ${launcher} [--verbose]\n`)
   assert.deepEqual(help.calls, [])
 })

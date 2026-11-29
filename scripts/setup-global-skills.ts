@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 interface SkillSource {
@@ -231,15 +231,20 @@ async function ensureConfig() {
 }
 
 async function main() {
-  if (args.some(arg => !['--verbose', '--help'].includes(arg))) throw new Error('Usage: setup-global-skills.sh [--verbose]')
+  const launcher = process.platform === 'win32' ? 'setup-global-skills.ps1' : 'setup-global-skills.sh'
+  const usage = `Usage: ${launcher} [--verbose]`
+
+  if (args.some(arg => !['--verbose', '--help'].includes(arg))) throw new Error(usage)
 
   if (args.includes('--help')) {
-    process.stdout.write('Usage: setup-global-skills.sh [--verbose]\n')
+    process.stdout.write(`${usage}\n`)
 
     return
   }
 
-  const directory = await mkdtemp('/tmp/workflow-setup-')
+  const tempDirectory = process.platform === 'darwin' ? '/tmp' : tmpdir()
+  const prefix = join(tempDirectory, 'workflow-setup-')
+  const directory = await mkdtemp(prefix)
 
   logFile = join(directory, 'setup.log')
 

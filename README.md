@@ -42,13 +42,19 @@ Use `$codex-release-review` in this repository to request a release review and c
 
 ### Using skills
 
-Install or update the global skills and Playwright CLI, including Chromium. Requires Node.js 26 and Vite+ (`vp` and `vpx`).
+Install or update the global skills and Playwright CLI, including Chromium. Requires Node.js 26 and Vite+ (`vp` and `vpx`). Run this command from the repository root on Windows, macOS, or Linux:
 
-```bash
+```sh
 pnpm run setup:skills
 ```
 
-Add `--verbose` for detailed output. Setup prints the full log path and preserves your existing Playwright config.
+To run setup directly from PowerShell on Windows:
+
+```powershell
+.\scripts\setup-global-skills.ps1
+```
+
+Add `--verbose` to either command for detailed output. Setup prints the full log path and preserves your existing Playwright config.
 
 Setup includes the full official Figma skill packages from [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide/tree/main/skills), including their references and scripts: `figma-use` for editable Figma elements through MCP, `figma-generate-library` for tokens, styles, and component libraries from code, `figma-generate-design` for screens built from design system components, and `figma-create-new-file` for new files.
 
