@@ -72,6 +72,7 @@
 - A replacement test must fail when the protected behavior or contract is removed. Verify that regression case as well as the expected successful behavior.
 - Preserve raw technical errors in telemetry while showing users safe, appropriate messages.
 - On macOS, use `/tmp` instead of `/private/tmp` for temporary files.
+- In Codex on macOS, use the browser tool for page checks it supports. If a local check needs to start Chrome or Chromium from the Codex command sandbox, request `sandbox_permissions: "require_escalated"` for the launch command on the first attempt. This includes headless mode, Chrome for Testing, `chrome-headless-shell`, and launches through test runners such as Playwright. If no approved launch is available, report the browser check as blocked.
 - Use `vpx` for direct package CLI execution. Follow existing project scripts and use the project's package manager for dependency installation and management.
 - When creating a branch for a known task, include its tracker ID, follow project naming rules, and preserve the key's case. Use tracker context to include the repository or project when the ID is ambiguous.
 - Preserve user changes and staging; unrelated changes do not block the task. Read the current diff before overlapping edits; show the conflict and ask when an edit could overwrite user work and the safe result is unclear. Unstage or restage only when explicitly asked.
