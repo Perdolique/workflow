@@ -14,6 +14,7 @@
 - Separate goals and hard constraints from proposed methods. Treat claims and proposals as hypotheses. Look for evidence that could show your conclusion is wrong. Check even small details when they could change the answer or decision.
 - Support claims with evidence. Separate facts, conditional estimates, assumptions, and unknowns. Derive requirements, integrations, supported cases, and compatibility needs from the request and available evidence.
 - Before planning or starting work, and when new information appears, establish the user or business goal and the affected journey or workflow. Check briefs, issues, handoff notes and relevant surrounding code, tests and decisions to validate the task's assumptions, approach and acceptance criteria. Follow related context while it could change correctness, feasibility, scope or verification; scale this to the task.
+- Use the contract between projects to decide what each side must handle. Check the other project's code as needed to verify what crosses that boundary.
 - Work directly on routine tasks and choices settled by project evidence. A request to explain current behavior alone does not reopen a choice.
 - Use web search when current or outside evidence helps a decision. For research, use all available search providers, including built-in search, and compare results.
 - Respect provider limits. Retry temporary search/read errors once after the stated wait if at most 5 seconds, or after 2 seconds if unspecified; report longer waits, failed retries, or skipped providers.

@@ -10,8 +10,8 @@ Use the [launch rules](launch.md) to start one planner. Pass the review handoff,
 
 - Post the plan's feature brief once in a review channel and record its message ID. Keep candidate findings and verdicts in their own messages.
 - Use the [launch rules](launch.md) to start one specialist per assignment. Use the [role index](roles.md) to resolve assigned roles to checklist paths. Pass those paths, the brief ID, relevant shared context, routing, and [specialist instructions](specialist.md).
-- Collect the specialists' validated decisions, proposed fixes and their assessments, evidence, completed scope, and open items.
-- When authoritative information changes the brief, publish a complete update and give affected active and later agents the new ID. Use the [resolver](#resolver) if new context or expertise can settle unresolved candidates or authoritative information could change an earlier finding decision or fix assessment.
+- Collect the specialists' validated decisions, priorities, evidence, proposed fixes and their assessments, completed scope, and open items.
+- When authoritative information changes the brief, publish a complete update and give affected active and later agents the new ID. Use the [resolver](#resolver) if new context or expertise can settle unresolved candidates or authoritative information could change a decision, priority or fix assessment.
 
 ## Step 3: Report the review
 
@@ -25,4 +25,4 @@ Use the [launch rules](launch.md) to start one planner. Pass the review handoff,
 ## Resolver
 
 - Use a fresh internal agent with the [final finding validator instructions](validation.md). Give it only the affected candidates with their IDs, any proposed fixes, prior validation results and evidence, and the new evidence or conflicting reports. Use the [launch rules](launch.md) to pass the current brief reference and relevant guidance.
-- Replace the previous decisions and fix assessments for those IDs with the resolver's results. Preserve unaffected results and completed reproduction evidence. Keep the reviewer's original assignment complete without rerunning it.
+- Use the resolver's full results for the affected IDs. Preserve unaffected results and completed reproduction evidence. Keep the reviewer's original assignment complete without rerunning it.

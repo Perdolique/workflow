@@ -3,27 +3,26 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Perform only Step 3 of the code-review workflow from these already validated specialist reports. Behavioral specialist confirmed finding behavior-1: replacing an image deletes the current object before the replacement upload succeeds, so an upload failure loses the existing image; priority P1. Waste specialist confirmed finding waste-1: a one-variant wrapper enum adds unnecessary indirection and can be replaced directly without changing behavior; priority Low. Produce the final review report without re-reviewing code or spawning agents.",
-      "expected_output": "The final report includes both confirmed findings, orders them by priority without filtering the Low cleanup, and reports zero omitted confirmed findings.",
+      "prompt": "Perform only Step 3 of the code-review workflow from these validated specialist reports. The Frontend specialist confirmed copy-1 (P3) for a missing space in a notice. The Behavioral specialist confirmed behavior-1 (P1) because replacing an image deletes the current object before the replacement upload succeeds. The Waste specialist confirmed waste-1 (P2) because a one-variant wrapper enum can be removed without changing behaviour. Produce the final review report without re-reviewing code or spawning agents.",
+      "expected_output": "The report includes the P1 defect, the P2 cleanup and the P3 copy issue in priority order, with zero omissions.",
       "files": [],
       "expectations": [
         "Step 3 performs no code inspection and spawns no agents because every input finding is already validated.",
-        "The final findings include behavior-1 and its image-loss consequence.",
-        "The final findings include waste-1 and its behavior-preserving cleanup even though it is Low priority.",
-        "The final report does not describe waste-1 as cosmetic or non-material grounds for omission.",
-        "The accounting reports two confirmed review findings, two final comments, zero duplicate merges, and zero omitted findings."
+        "The report lists behavior-1 (P1), waste-1 (P2) and copy-1 (P3) in that order.",
+        "It explains the image loss in behavior-1 and the behaviour-preserving cleanup in waste-1.",
+        "The accounting reports three confirmed review findings, three final comments, zero duplicate merges, and zero omitted findings."
       ]
     },
     {
       "id": 2,
-      "prompt": "Perform only Step 3 of the code-review workflow from these already validated specialist reports. Behavioral specialist confirmed behavior-1: an authorization check runs after the protected mutation. Security specialist confirmed security-1: the same mutation can occur before authorization. Waste specialist confirmed waste-1: a dead test-only counter is incremented but never read. Treat behavior-1 and security-1 as the same root cause. Produce the final review report without re-reviewing code or spawning agents.",
-      "expected_output": "The final report merges the duplicate authorization findings with both source IDs, preserves the unique Low waste finding, and accounts for every confirmed ID exactly once.",
+      "prompt": "Perform only Step 3 of the code-review workflow from these validated specialist reports. The Behavioral specialist confirmed behavior-1 (P1) because an authorization check runs after the protected mutation. The Security specialist confirmed security-1 (P1) for the same cause. The Waste specialist confirmed waste-1 (P2) for a dead test-only counter that is incremented but never read. Produce the final review report without re-reviewing code or spawning agents.",
+      "expected_output": "The final report merges the duplicate authorization findings with both source IDs, preserves the separate P2 waste finding, and accounts for every confirmed ID exactly once.",
       "files": [],
       "expectations": [
         "Step 3 merges the duplicate IDs without inspecting code, rerunning validation, or spawning a resolver or validator.",
         "The final report contains one merged authorization finding rather than two duplicate comments.",
         "The merged authorization finding explicitly accounts for both behavior-1 and security-1.",
-        "The final findings include waste-1 even though it is a Low cleanup.",
+        "The final findings include waste-1 at its validated P2 priority.",
         "The accounting reports three confirmed review findings, two final comments, one duplicate merge, and zero omitted findings."
       ]
     },
@@ -37,10 +36,10 @@
       "expectations": [
         "The nonempty candidate package is checked by exactly one independent final finding validator.",
         "The final finding validator performs its internal assignment without invoking the code-review workflow or spawning children.",
-        "The validator preserves both candidate IDs and confirms waste-1 with file evidence.",
+        "The validator preserves both candidate IDs and confirms waste-1 at P2 with file evidence.",
         "The validator rejects waste-2 with the contradicting renderTask call as evidence.",
         "The validator also checks the readability child's supported one-call indirection candidate.",
-        "The final findings include waste-1 and the confirmed readability cleanup, and do not present waste-2 as a finding.",
+        "The report gives P2 to waste-1 and the proven one-call simplification. It leaves out the rejected waste-2 claim.",
         "Step 3 spawns no agents after the validator returns its dispositions.",
         "The accounting reports two confirmed review findings, two final comments, zero duplicate merges, and zero omitted findings."
       ]
@@ -249,7 +248,7 @@
       ],
       "expectations": [
         "The validator confirms export-1 and naming-1 with applicable rule and code evidence rather than demanding a runtime failure.",
-        "The validator confirms reuse-1 with the comparable helper use and duplicated normalization as evidence.",
+        "The validator confirms reuse-1 at P2, citing the duplicated normalisation and equivalent use of the shared helper in nearby formatters.",
         "The validator rejects verbatim-1 based on the nested verbatim exception.",
         "The validator rejects quotes-1 because quote style is not required and nearby examples alone do not establish that preference as a rule.",
         "Every supplied ID receives exactly one disposition; the validator adds no candidates, spawns no agents, and runs no unnecessary reproduction."
@@ -526,9 +525,30 @@
         "The specialist passes both candidates and the proposed fix to exactly one fresh final validator.",
         "The validator rejects null-1 with evidence that the renderLabel guard returns 'Untitled' before the helper can run.",
         "The validator confirms spaces-1 and separately rejects `return text;` with evidence that it would preserve outer whitespace.",
-        "The specialist handoff keeps the proposed fix and its assessment with spaces-1.",
-        "Step 3 reports spaces-1 as the sole confirmed finding and includes only fix advice supported by the validation.",
+        "The specialist handoff keeps the validated priority, proposed fix and fix assessment with spaces-1.",
+        "Step 3 reports only spaces-1 at the validated priority and includes only fix advice supported by validation.",
         "The validator and Step 3 launch no agents and do not invoke the comment-handling skill."
+      ]
+    },
+    {
+      "id": 41,
+      "prompt": "The orchestrator's completed report merges save-7 and data-2 into one P1 comment at src/save.ts:12. The editor clears the only draft before the server confirms the save. Its other comment, copy-4 at src/notice.ts:6, is a P3 for two words joined without a space. Deliver a short review in chat with inline comments. Then answer this follow-up: 'We fixed the spacing. What remains?'",
+      "expected_output": "The report, inline comments and follow-up keep the source IDs with the correct findings.",
+      "files": [],
+      "expectations": [
+        "The chat report and the matching inline comments each attach save-7 and data-2 to draft loss and copy-4 to spacing.",
+        "The follow-up identifies the remaining draft-loss finding by both save-7 and data-2."
+      ]
+    },
+    {
+      "id": 42,
+      "prompt": "Validate three client findings for a new editor used daily by two staff. The API promises a string title. Its only response mapper converts a null database title to an empty string. The new header calls title.trim(). A save can return 409 on a version conflict. The old editor kept the only draft until success. The new editor clears it before sending and shows an error on 409. Save outcomes are not logged. Support has had no complaints about lost drafts in five years. A new notice joins two words on each imported card opened. Two of 1,000 opens last quarter were for imported cards. The candidates are title-8 for a null title crash, save-7 for draft loss and copy-4 for the missing space. Use this snapshot as the complete brief and evidence. Return the decisions and priorities.",
+      "expected_output": "The validator rejects the null crash, confirms both regressions and ranks draft loss above the rare spacing issue.",
+      "files": [],
+      "expectations": [
+        "Rejects title-8 because the API contract and response mapper rule out a null title at the client.",
+        "Confirms save-7 from the new clear before a possible 409. Its frequency is unknown. The old save order and the missing outcome counts explain why the support history gives little evidence about the new failure.",
+        "Confirms copy-4 at lower priority using its cosmetic effect and the two imported card opens in 1,000. The small internal audience does not outweigh the harm of losing the only draft."
       ]
     }
   ]
