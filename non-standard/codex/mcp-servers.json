@@ -1,12 +1,6 @@
 {
   "vuetify": {
-    "config": {
-      "url": "https://mcp.vuetifyjs.com/mcp",
-      "tools": {
-        "get_exposed_exports": { "approval_mode": "approve" },
-        "get_vuetify0_component_guide": { "approval_mode": "approve" }
-      }
-    },
+    "config": { "url": "https://mcp.vuetifyjs.com/mcp" },
     "authentication": "none"
   },
   "context7": {
