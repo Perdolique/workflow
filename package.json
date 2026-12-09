@@ -4,10 +4,11 @@
   "type": "module",
   "description": "Useful tools and utilities",
   "scripts": {
-    "test": "vp node --test scripts/setup-global-skills.test.ts",
+    "test": "vp node --test scripts/setup-global-skills.test.ts scripts/setup-codex-mcp.test.ts",
     "lint:markdown": "markdownlint '**/*.md' '.agents/**/*.md'",
     "lint:skills": "./scripts/lint-skills.sh",
     "setup:skills": "vp node -- scripts/setup-global-skills.ts",
+    "setup:mcp": "vp node -- scripts/setup-codex-mcp.ts",
     "update:skills": "vpx skills update --global",
     "update:all": "taze --include-locked --interactive",
     "prepare": "husky"

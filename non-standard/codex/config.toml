@@ -118,40 +118,6 @@ policy = """
 - Deny a protected action when matching user authorization is absent.
 """
 
-[mcp_servers.vuetify]
-url = "https://mcp.vuetifyjs.com/mcp"
-
-[mcp_servers.vuetify.tools.get_exposed_exports]
-approval_mode = "approve"
-
-[mcp_servers.vuetify.tools.get_vuetify0_component_guide]
-approval_mode = "approve"
-
-[mcp_servers.context7]
-url = "https://mcp.context7.com/mcp"
-
-[mcp_servers.context7.env_http_headers]
-CONTEXT7_API_KEY = "CONTEXT7_API_KEY"
-
-[mcp_servers.you-com]
-url = "https://api.you.com/mcp?profile=free"
-
-[mcp_servers.openaiDeveloperDocs]
-url = "https://developers.openai.com/mcp"
-
-[mcp_servers.cloudflare-api]
-url = "https://mcp.cloudflare.com/mcp"
-
-[mcp_servers.formisch]
-url = "https://formisch.dev/mcp"
-
-[mcp_servers.figma]
-url = "https://mcp.figma.com/mcp"
-
-[mcp_servers.open-pencil]
-command = "vpx"
-args = ["--package", "@open-pencil/mcp", "openpencil-mcp"]
-
 [tui]
 show_tooltips = false
 fullscreen_transcript = false

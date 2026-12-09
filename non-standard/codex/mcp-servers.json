@@ -1,0 +1,37 @@
+{
+  "vuetify": {
+    "config": {
+      "url": "https://mcp.vuetifyjs.com/mcp",
+      "tools": {
+        "get_exposed_exports": { "approval_mode": "approve" },
+        "get_vuetify0_component_guide": { "approval_mode": "approve" }
+      }
+    },
+    "authentication": "none"
+  },
+  "context7": {
+    "config": { "url": "https://mcp.context7.com/mcp/oauth" },
+    "authentication": "oauth"
+  },
+  "you-com": {
+    "config": { "url": "https://api.you.com/mcp?profile=free" },
+    "authentication": "none"
+  },
+  "openaiDeveloperDocs": {
+    "config": { "url": "https://developers.openai.com/mcp" },
+    "authentication": "none",
+    "installByDefault": false
+  },
+  "formisch": {
+    "config": { "url": "https://formisch.dev/mcp" },
+    "authentication": "none"
+  },
+  "figma": {
+    "config": { "url": "https://mcp.figma.com/mcp" },
+    "authentication": "oauth"
+  },
+  "openpencil-cloud": {
+    "config": { "url": "https://cloud.openpencil.dev/mcp" },
+    "authentication": "oauth"
+  }
+}

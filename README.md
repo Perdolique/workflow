@@ -66,14 +66,6 @@ vpx skills add figma/mcp-server-guide --global --skill figma-use figma-generate-
 
 The upstream Figma packages also link to separate Code Connect, Slides, and motion skills, which are outside this set. The token scope link in `figma-use/references/working-with-design-systems/wwds-variables.md` has the wrong relative path upstream; use `../../../figma-generate-library/references/token-creation.md` from that file instead.
 
-Setup also includes the official [OpenPencil skill](https://github.com/open-pencil/open-pencil/tree/master/skills/open-pencil) and its design authoring reference for inspecting and editing design files and the running OpenPencil app.
-
-To install only this skill:
-
-```bash
-vpx skills add open-pencil/open-pencil --global --skill open-pencil --agent universal --yes
-```
-
 Start a new agent session after installation so it can discover the skills. If they are still missing, restart the agent app.
 
 To install only the skills from this repository:
@@ -113,25 +105,30 @@ cp /path/to/workflow/non-standard/codex/config.toml ~/.codex/config.toml
 
 Merge it manually when `~/.codex/config.toml` already exists.
 
+#### Set up only MCP servers
+
+Run `pnpm run setup:mcp` to add missing default servers from [the MCP catalogue](non-standard/codex/mcp-servers.json) to your user config. The catalogue holds the Codex settings and authentication method for each server. Pass names after `--` for a subset or an optional server:
+
+```bash
+pnpm run setup:mcp -- figma context7 openpencil-cloud
+pnpm run setup:mcp -- openaiDeveloperDocs
+```
+
+The command keeps existing entries. It skips servers with the same name or a valid Codex alias with the same full HTTP URL and connection settings. If there is no match, setup adds the catalogue entry and reports any existing entries with the same URL, including entries with invalid names.
+
+In an interactive terminal, setup shows each server's result, then checks OAuth and offers sign-in if needed before showing the next server. This includes servers already in the configuration. Status lines are at least 500 ms apart, including the time spent checking OAuth or signing in. Run `pnpm run setup:mcp -- figma` to check Figma again, or `codex mcp login <name>` to sign in directly. Non-interactive runs only install missing entries.
+
+Run `pnpm run setup:mcp -- --help` to see which servers are optional and how they authenticate. To switch an existing Context7 entry to OAuth, set its URL to `https://mcp.context7.com/mcp/oauth`, remove its API-key settings and run `codex mcp login context7`.
+
 #### Figma MCP
 
-The tracked config includes the official remote Figma MCP server. After applying the config, sign in to Figma:
+The MCP catalogue includes the official remote Figma server. To sign in directly, run:
 
 ```bash
 codex mcp login figma
 ```
 
 For a first design on the free Starter plan, ask the agent to create self-contained HTML and import it with `html_to_figma`. This [supported path](https://developers.figma.com/docs/figma-mcp-server/code-to-canvas/) creates plain editable layers without links to library components. Native canvas editing through `use_figma` [requires a paid plan](https://developers.figma.com/docs/figma-mcp-server/write-to-canvas/).
-
-#### OpenPencil MCP
-
-The tracked config runs the official [OpenPencil MCP server](https://openpencil.dev/programmable/mcp-server) through `vpx`, which resolves the `@open-pencil/mcp` package:
-
-```bash
-codex mcp get open-pencil
-```
-
-Install and open the [OpenPencil desktop app](https://openpencil.dev), then load a document. After applying the config, restart Codex. The stdio server finds the running app automatically; no API key is needed.
 
 #### Codex command rules
 
