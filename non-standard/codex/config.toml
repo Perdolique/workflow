@@ -37,6 +37,8 @@ guardian_root_handoff_context = true
 memories = false
 model_catalog_in_context = true
 multi_agent_v2_dynamic_tools = true
+pets = false
+pets_creation = false
 prevent_idle_sleep = true
 
 [features.multi_agent_v2]
@@ -153,7 +155,11 @@ args = ["--package", "@open-pencil/mcp", "openpencil-mcp"]
 [tui]
 show_tooltips = false
 fullscreen_transcript = false
+pet = "disabled"
 status_line = ["model-with-reasoning", "git-branch", "five-hour-limit", "weekly-limit", "context-used", "pull-request-number", "current-dir"]
+
+[desktop]
+avatar-overlay-pet-visible = false
 
 [[skills.config]]
 name = "github:yeet"
