@@ -107,18 +107,17 @@ Merge it manually when `~/.codex/config.toml` already exists.
 
 #### Set up only MCP servers
 
-Run `pnpm run setup:mcp` to add missing default servers from [the MCP catalogue](non-standard/codex/mcp-servers.json) to your user config. The catalogue holds the Codex settings and authentication method for each server. Pass names after `--` for a subset or an optional server:
+Run `pnpm run setup:mcp` to add missing servers from [the MCP catalogue](non-standard/codex/mcp-servers.json) to your user config. The catalogue holds the Codex settings and authentication method for each server. Pass names after `--` to select specific servers:
 
 ```bash
 pnpm run setup:mcp -- figma context7 openpencil-cloud
-pnpm run setup:mcp -- openaiDeveloperDocs
 ```
 
 The command keeps existing entries. It skips servers with the same name or a valid Codex alias with the same full HTTP URL and connection settings. If there is no match, setup adds the catalogue entry and reports any existing entries with the same URL, including entries with invalid names.
 
 In an interactive terminal, setup shows each server's result, then checks OAuth and offers sign-in if needed before showing the next server. This includes servers already in the configuration. Status lines are at least 500 ms apart, including the time spent checking OAuth or signing in. Run `pnpm run setup:mcp -- figma` to check Figma again, or `codex mcp login <name>` to sign in directly. Non-interactive runs only install missing entries.
 
-Run `pnpm run setup:mcp -- --help` to see which servers are optional and how they authenticate. To switch an existing Context7 entry to OAuth, set its URL to `https://mcp.context7.com/mcp/oauth`, remove its API-key settings and run `codex mcp login context7`.
+Run `pnpm run setup:mcp -- --help` to see the available servers and how they authenticate. To switch an existing Context7 entry to OAuth, set its URL to `https://mcp.context7.com/mcp/oauth`, remove its API-key settings and run `codex mcp login context7`.
 
 #### Figma MCP
 

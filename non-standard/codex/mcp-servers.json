@@ -17,17 +17,16 @@
     "config": { "url": "https://api.you.com/mcp?profile=free" },
     "authentication": "none"
   },
-  "openaiDeveloperDocs": {
-    "config": { "url": "https://developers.openai.com/mcp" },
-    "authentication": "none",
-    "installByDefault": false
-  },
   "formisch": {
     "config": { "url": "https://formisch.dev/mcp" },
     "authentication": "none"
   },
   "figma": {
     "config": { "url": "https://mcp.figma.com/mcp" },
+    "authentication": "oauth"
+  },
+  "penpot": {
+    "config": { "url": "https://design.penpot.app/mcp/stream" },
     "authentication": "oauth"
   },
   "openpencil-cloud": {

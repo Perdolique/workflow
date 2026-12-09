@@ -35,8 +35,8 @@ const catalogue = {
     authentication: 'oauth'
   },
 
-  openaiDeveloperDocs: {
-    config: { url: 'https://developers.openai.com/mcp' },
+  manualServer: {
+    config: { url: 'https://manual.example.invalid/mcp' },
     authentication: 'none',
     installByDefault: false
   }
@@ -77,7 +77,7 @@ function fixture(servers: Record<string, unknown> = {}) {
   }
 }
 
-test('the installed catalogue uses Context7 OAuth and excludes Docs and Cloudflare from default setup', async () => {
+test('the installed catalogue uses Context7 OAuth and omits OpenAI Docs and Cloudflare', async () => {
   const path = new URL('../non-standard/codex/mcp-servers.json', import.meta.url)
   const source = await readFile(path, 'utf8')
   const entries = JSON.parse(source)
@@ -93,7 +93,7 @@ test('the installed catalogue uses Context7 OAuth and excludes Docs and Cloudfla
   })
 
   assert.ok(results.some(result => result.name === 'openpencil-cloud' && result.oauthServer === 'openpencil-cloud'))
-  assert.ok(!results.some(result => result.name === 'openaiDeveloperDocs' || result.name === 'cloudflare-api'))
+  assert.ok(!Object.hasOwn(entries, 'openaiDeveloperDocs'))
   assert.ok(!Object.hasOwn(entries, 'cloudflare-api'))
   assert.deepEqual(entries.context7.config, { url: 'https://mcp.context7.com/mcp/oauth' })
 })
@@ -180,11 +180,11 @@ test('installs only selected names and writes nothing when they already exist', 
 
 test('installs an optional server when explicitly requested', async () => {
   const { request, writes } = fixture()
-  const result = await setupMcp(catalogue, ['openaiDeveloperDocs'], request)
+  const result = await setupMcp(catalogue, ['manualServer'], request)
 
   assert.deepEqual(result, [{
     status: 'added',
-    name: 'openaiDeveloperDocs',
+    name: 'manualServer',
     sameUrl: []
   }])
 
@@ -194,7 +194,7 @@ test('installs an optional server when explicitly requested', async () => {
     edits: [{
       keyPath: 'mcp_servers',
       mergeStrategy: 'upsert',
-      value: { openaiDeveloperDocs: { url: 'https://developers.openai.com/mcp' } }
+      value: { manualServer: { url: 'https://manual.example.invalid/mcp' } }
     }]
   }])
 })
@@ -360,7 +360,7 @@ test('adds a usable server when an equivalent alias cannot start in Codex', asyn
 test('rejects unknown names before trying to update the config', async () => {
   await assert.rejects(setupMcp(catalogue, ['keyedDocs', 'typo'], async () => {
     assert.fail('Unexpected Codex request')
-  }), /Unknown MCP server\(s\): typo\. Available: keyedDocs, vuetify, openpencil-cloud, openaiDeveloperDocs\./)
+  }), /Unknown MCP server\(s\): typo\. Available: keyedDocs, vuetify, openpencil-cloud, manualServer\./)
 })
 
 test('checks a skipped OAuth alias while leaving an explicit bearer configuration alone', async () => {
