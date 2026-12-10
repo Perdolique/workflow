@@ -35,7 +35,6 @@ default_mode_request_user_input = true
 guardian_conversation_history_tools = true
 guardian_root_handoff_context = true
 memories = false
-model_catalog_in_context = true
 multi_agent_v2_dynamic_tools = true
 pets = false
 pets_creation = false
