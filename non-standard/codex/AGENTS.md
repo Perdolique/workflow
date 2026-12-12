@@ -65,7 +65,7 @@
 - Use `implementation-workflow` for every repository edit and its planning, however small, and to choose the next task. It governs preparation, selection, execution and checks.
 - Apply relevant domain skills by name and follow project conventions within scope.
 - If a suitable MCP server offers no tools, diagnose why. Start any required sign-in if possible and ask the user to act if needed. Recheck after sign-in and use the server when available. Report persistent problems and try another route if possible.
-- Before any task using a local Git repository, even a code question, pull the latest version of the task branch. Preserve local changes and commits. Resolve clear conflicts. Ask only if the correct update is unclear or unsafe.
+- Before any task using a local Git repository, even a code question, check the task branch's latest commit ID directly on the remote. Pull only if it differs from the local commit ID. Preserve local changes and commits. Resolve clear conflicts. Ask only if the correct update is unclear or unsafe.
 - Preserve user work and staging. Unrelated changes do not block work. Read the diff before overlapping edits. If user work is at risk and the safe result is unclear, show the conflict and ask. Unstage or restage only on explicit request.
 - When creating a branch, follow project rules and include the task's tracker ID with its original case when known. Use tracker context to include the project or repository for ambiguous IDs.
 - When creating, renaming or deleting required ignored paths for new Codex-managed worktrees, create or update the root `.worktreeinclude`. List only paths Codex does not copy automatically.
