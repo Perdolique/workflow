@@ -8,7 +8,7 @@
 - Before applying async data or showing its error, check that the request is still current and that its relevant inputs still match the current state.
 - In cleanup, release only flags and locks still owned by the finishing operation. A result may be obsolete while that operation still owns its loading state.
 - Make the newest valid user intent win. Account for both context changes and overlapping requests in the same context. Keep an older pending response from replacing a confirmed terminal result.
-- Preserve useful content during refresh or retry when it is still valid. Do not replace stable content only to prove that work started.
+- Keep the last valid result through refresh, failure and retry. Track which inputs produced it. When they change, hide the old result or label it as previous. Show it again if the inputs match and it is still valid.
 - Keep recovery actions available through failure and retry.
 
 ## Handle input-driven work

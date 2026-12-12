@@ -74,7 +74,9 @@
         "The workflow does not search unfinished IME composition and starts the request after the text is committed.",
         "The workflow measures response and rendered-state timing instead of copying a universal loader delay.",
         "The workflow prevents obsolete results from replacing the newest intent.",
-        "The workflow preserves useful results and the Retry focus contract through recoverable states.",
+        "The workflow keeps useful results when a refresh fails and during retries. This includes a return to the same input while its last result is still valid.",
+        "During a search and after failure, the workflow hides results for other inputs or marks them as previous.",
+        "Retry keeps keyboard focus on a useful control and respects a later move outside the search.",
         "The workflow keeps the action label and control geometry stable while progress is shown."
       ]
     },
@@ -262,7 +264,8 @@
         "The workflow gives all five sections the same approved card treatment even though the general guidance does not recommend a card for every section.",
         "The workflow keeps all sections visible and does not add tabs, disclosures, or dialogs.",
         "The workflow uses the accent color only for the Connect repository button and does not add visible icons, illustrations, or graphics.",
-        "The workflow does not report a conflict because the approved design does not break confirmed behavior, accessibility, or technical constraints."
+        "The workflow does not report a conflict because the approved design does not break confirmed behavior, accessibility, or technical constraints.",
+        "The workflow uses the skill checklist without opening the visual hierarchy reference for decisions the designer has already made."
       ]
     },
     {
