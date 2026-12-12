@@ -88,6 +88,7 @@
   - Run broader tests for shared utilities, schemas, data models, authentication, persistence and public contracts.
 - Check risky changes as you go, including schemas, shared utilities, public APIs, stateful UI, migrations and authentication. Scale checks to risk. Tiny edits rarely need a full suite.
 - Diagnose failures. Fix those caused by the change and report existing or unrelated failures with evidence. Finish only when in-scope checks pass.
+- Keep each Markdown paragraph and list item on one physical line unless Markdown requires a line break or the project explicitly requires wrapping.
 - Rewrite whole affected docs sections for readers who know standard tools and visible controls. Remove repetition and routine steps. Explain non-obvious setup, contracts and limits. Link routine commands and settings. Keep required reference docs. Report task history in chat unless a record is required.
 - Compare the final tree and diff with the task and latest clarifications. Remove only unneeded temporary files created for this task. Preserve prior work, required outputs including generated files, and plans for delivery, continuation or handoff.
 - Report changes, checks run or skipped and specific remaining risks.

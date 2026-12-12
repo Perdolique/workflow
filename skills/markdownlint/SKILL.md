@@ -9,6 +9,7 @@ license: Unlicense
 For routine checks, list the project command when planning and run it when verifying. Read a reference only if the check fails or the task is about Markdown linting or style.
 
 - Follow the project's rules, config format, ignore patterns and scripts. Fix violations within scope. Change rules or exclusions only when requested or required by project conventions. Ask only about open decisions.
+- Wrap text for `MD013` only if the project explicitly enables the rule or sets a line limit. The default of 80 characters alone is not a project rule.
 - Before package operations, identify the package manager from `packageManager`, lockfiles and project instructions. Ask if still unclear. Adapt `pnpm` examples to the project. Prefer project scripts. Use `vpx` for direct package CLI commands.
 
 ## References
