@@ -8,28 +8,35 @@ license: Unlicense
 
 This skill owns framework-independent interface behavior and presentation. Framework skills own framework APIs and component mechanics.
 
-## Prepare the work
+## Build or review the interface
 
-1. Inspect the task, approved design references, and the existing project UI before making visible decisions.
-2. Identify the affected user journeys, states, transitions, content extremes, viewports, themes, and input methods. Cover only the variants that the task can change.
-3. Read the references that match the task before making the affected decisions:
-   - [design sources](references/design-sources.md) for visual direction, copy, assets, shared components, or localization;
-   - [visual hierarchy and content](references/visual-hierarchy-and-content.md) for page priority, grouping, copy density, disclosure, color accents, icons, or graphics;
-   - [semantics and accessibility](references/semantics-and-accessibility.md) for document structure, page titles, landmarks, reading order, or native HTML meaning;
-   - [styling foundations](references/styling-foundations.md) for CSS, browser support, resets, tokens, themes, selectors, or custom properties;
-   - [responsive layout](references/responsive-layout.md) for page or component layout, queries, intrinsic sizing, breakpoints, or overflow;
-   - [forms](references/forms.md) for fields, validation, authentication, selection, or file input;
-   - [interaction states](references/interaction-states.md) for controls, focus, feedback, dialogs, icons, or visual states;
-   - [async feedback](references/async-feedback.md) for network work, loading, retry, cancellation, or third-party UI.
-4. Ask the user when a visible product decision remains unclear and the available sources do not settle it. Continue work that does not depend on that choice.
+- Inspect the task, approved sources and existing UI first. Reuse matching layouts and components. Preserve approved designs, copy and assets. Use the project's content and localisation system.
+- Resolve conflicts with requirements, accessibility, browser support or project conventions before implementing the affected choice.
+- Ask about open product choices unless the user has left them to you. Continue work that does not depend on the answer.
+- Give each page a descriptive title and a `main` region. Make the main action clear.
+- Choose HTML elements for their meaning. Prefer native elements to ARIA roles. Use buttons for actions and links for navigation.
+- Give controls accessible names and visible focus. Keep them stable across states.
+- Give informative images useful alt text. Hide decoration from assistive technology. Check that images and icons render.
+- Follow project browser targets, base styles and themes. Default to plain CSS. Reuse existing tokens. When related selectors must share a non-trivial value, define one semantic custom property at their nearest shared scope.
+- Declare supported schemes with `color-scheme`. If none are specified, support light and dark with shared tokens. Prefer `light-dark()` where supported.
+- Cover only the affected user journeys, states and transitions. Check content extremes, screen sizes, keyboard, mouse, touch and reduced motion where relevant.
+- Measure contrast in each changed state and theme. Use more than colour to show meaning.
 
-## Build the interface
+## When to read more
 
-- Follow every applicable domain reference as one interface contract. Resolve conflicts from product requirements, approved sources, browser support, and existing project conventions before implementing the affected choice.
-- Treat accessibility as interface correctness, not optional polish.
+For routine styling and simple pages with native controls, this checklist is enough unless a decision below applies. Read only the matching references before making that decision.
+
+- [Design sources](references/design-sources.md) for missing or conflicting content, artwork, shared layouts, components or translations.
+- [Visual hierarchy](references/visual-hierarchy-and-content.md) for redesigns or open choices about grouping, priority, copy density, disclosure, colour accents, icons or graphics.
+- [Semantics](references/semantics-and-accessibility.md) for landmarks, reading order, dialog markup or client navigation.
+- [Styling](references/styling-foundations.md) for CSS reviews, selector ownership, resets, compatibility or theme changes.
+- [Layout](references/responsive-layout.md) for overflow, size constraints or responsive breakpoints.
+- [Forms](references/forms.md) for fields, validation or file selection.
+- [Interaction](references/interaction-states.md) for custom controls, focus changes, dialogs, icons, counters or announcements.
+- [Async feedback](references/async-feedback.md) for pending work, retries, cancellation or third-party UI.
 
 ## Finish the interface
 
-- Compare the completed interface with the approved sources and the required states, transitions, content, and responsive behavior.
-- Route browser interaction, rendered-output assertions, mocks, screenshots, and regression-test mechanics to the project's browser or E2E testing skill.
-- Report any required product decision or user-visible result that remains unresolved.
+- Check the result against approved sources, required content, states, transitions and layouts.
+- Use the project's browser or E2E testing skill for browser checks and regression tests when available.
+- Report unresolved product choices and visible issues.
