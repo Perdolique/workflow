@@ -1,134 +1,57 @@
 ---
 name: repository-updater
-description: Analyze repositories for available dependency, tooling, runtime, and infrastructure updates, aggregate changelogs across every version from the current version through each target, and report every direct candidate in structured Markdown with major-release highlights and repository-specific impact. Use for update discovery, dependency update analysis, release-impact and breaking-change review, or requests to update repository dependencies, tooling, runtimes, or infrastructure versions.
+description: Find, assess, apply or report updates to existing dependencies, tools, runtimes and infrastructure. Cover release impact, breaking changes and migrations.
 ---
 
 # Repository updater
 
-Write the full report directly in the final chat response in both analysis and apply modes.
+Adding and configuring a missing package is routine setup. In mixed tasks, use this workflow only for the update part.
 
-## Determine the request mode
+- Default to analysis. Leave files unchanged when asked to check, list or discuss updates.
+- Apply only updates the user explicitly requests. Analyse first and stay within the approved packages, versions, ecosystems and limits. Keep settled decisions. Ask a specific question about any remaining uncertainty and continue independent analysis while waiting.
+- When asked only to report completed findings, use the supplied evidence. Apply the same rules for choosing highlights and keep any gaps in coverage. In both modes, give the full report in the final chat response.
 
-- Use **analysis mode** by default. Requests to inspect, check, list, review, or otherwise discuss available updates do not authorize repository changes.
-- Use **apply mode** only when the user explicitly asks to update, upgrade, install, apply, or make changes. Respect the requested packages, version ranges, ecosystems, and other limits.
-- For mixed requests, analyze first and apply only the authorized candidates. Those version targets need no repeated approval. Resolve any material adaptation decision separately.
+## Find candidates
 
-## Inspect the repository
+Identify the ecosystems in use. Follow the project workflow or the standard method for that ecosystem. For each candidate, check current and target versions, why the target fits the policy and request, and where and how the project uses it.
 
-- Identify the dependency, tooling, runtime, and infrastructure ecosystems in use. Follow the Node.js subsection when it applies.
-- For unlisted ecosystems, choose an approach from repository evidence and established conventions. Ask a specific question whenever uncertainty about the requested task remains, including minor details. Treat explicit defaults and earlier answers as settled information, and continue independent analysis while awaiting a needed answer.
+For external GitHub Actions and reusable workflows with a major reference such as `@v2`, report newer minor and patch releases. Keep the exact major reference in recommendations and edits within that major. This includes composite actions and their steps.
 
-For every candidate, establish:
+### Node.js apps and tools
 
-- the current and target versions
-- why the target matches the repository's update policy and the user's conditions
-- where and how the repository uses the affected package, runtime, tool, or infrastructure
+1. Look for a read-only command in project scripts, then in installed updaters such as Taze. Check what each command writes before running it. If none is suitable, check `vpx taze --help` and use `vpx taze <mode> --json --include-locked`. Choose a supported mode for the requested range. Omit it to respect declared ranges.
+2. Inspect Taze settings and the package manager's release age policy. Always run the same read-only Taze check twice with `--force`, even if the results should match. First omit `--maturity-period` for normal policy, then add `--maturity-period 0`. Keep the same mode, range, filters and other settings.
+3. Compare packages and targets. Treat packages found only in the second result and newer targets for the same package as newly published. Keep both targets in their respective groups when they differ.
+4. If `.node-version` exists, compare it with the [official Node.js index](https://nodejs.org/dist/index.json). Follow the requested range or project policy. Ask before choosing between LTS and Current if still unclear.
 
-### GitHub Actions
+## Check each direct update
 
-- For external actions, including composite actions, and reusable workflows used through a major-version ref such as `@v2`, report newer minor and patch releases as usual. Keep the major-version ref; do not recommend or apply a more specific ref such as `@v2.1` for releases within the same major version.
+1. Identify every release after the current version, up to and including the target. Read the official release notes or changelog for each, following redirects and retrieving missing sections. Prefer upstream sources or local package changelogs. Read official migration guides and current upstream docs.
+2. Summarise the range once per candidate. For each major release in the range, include the main public features and behaviour changes even if unused. For minor releases, include features and changes to behaviour or compatibility that affect the decision. For patches and individual fixes, keep only material security, data integrity, regression, stability or compatibility fixes. Drop routine fixes, internal refactors and documentation noise. Keep every direct candidate.
+3. Search the whole repository for affected APIs, settings, commands, runtimes and platforms. Check actual use before claiming impact. Include relevant deprecations, breaking changes and required migrations at any version. Distinguish general highlights from local impact. Under `Nuances`, name any missing releases, guides or topics and explain how these gaps limit the impact and adaptation analysis.
 
-### Node.js
+For transitive changes, record only package names, change types and available old and new resolved versions from the lockfile. Skip release research and impact summaries.
 
-When Node.js powers the application or tooling, inspect package update workflows in this order:
+## Assess adaptations
 
-1. Update-related scripts.
-2. Installed dependency updaters such as `taze`.
+Compare current use with what each update adds, fixes, replaces, deprecates or removes, even when checks pass. Consider unused features, flags, APIs and approaches. Look for redundant compatibility code and upcoming migrations across the project.
 
-- Determine whether each candidate reports or applies updates before running it. In analysis mode, use a non-writing command. If no updater is available, use `vpx taze <mode> --json --include-locked` to report package updates without writing. Check `vpx taze --help` first and choose a supported mode matching the requested range; omit `<mode>` to respect declared ranges.
+- Require a direct link between the release and a real project need or maintenance cost. Check upstream evidence and local files. Explain affected code or settings, expected benefit, integration or refactoring work, risk and trade-offs.
+- Keep required migrations in `Nuances`. Apply them with the update.
+- In analysis, report optional adaptations. In apply mode, settle material decisions about them before editing. Ask about changes to public behaviour, a material change to the requested scope, meaningful trade-offs or uncertain benefit. In the question, explain what changed in which version and where it matters. Give the benefit, downsides and your recommendation. Ask only for the open decision.
+- In apply mode, automatically make optional changes with clear benefit, low risk, unchanged public behaviour and no meaningful trade-off if they stay within scope.
+- If the user declines an optional change, continue the update and record remaining outdated usage. If a selected adaptation hits an obstacle, check the actual requirements and resolve it within scope. If a material trade-off remains, explain the obstacle and ask what to do. Report unfinished work separately from declined changes.
 
-Inspect the repository's Taze configuration and package-manager release-age policy to understand the ordinary result, but always run the same non-writing Taze analysis twice with `--force`:
+## Apply approved updates
 
-1. Omit `--maturity-period` to preserve the repository and Taze defaults.
-2. Add `--maturity-period 0` to expose newly published versions that those defaults may hide.
+1. Complete the analysis and decisions above. Use ordinary targets unless the user requests newly published versions or approves bypassing the age policy. Then use the corresponding zero-maturity targets.
+2. Use documented commands scoped to the approved targets. Follow the project workflow and package manager where available. Update the selected declarations and lockfile resolutions, including their required transitive changes. Keep manifests, pins and locks consistent. Apply required migrations and all automatic or approved adaptations across affected uses and checks.
+3. For projects using pnpm 11.22.0 or later after the update, add `minimumReleaseAgeExcludePrune: true` to `pnpm-workspace.yaml` only if absent. Keep explicit `false`. If added, report that it [prunes `minimumReleaseAgeExclude` entries no longer resolved by the lockfile](https://github.com/pnpm/pnpm/releases/tag/v11.22.0).
+4. Run relevant project checks. Inspect the final diff and every lockfile change. Verify selected versions and all adaptations. Check that unrelated files stay unchanged and every other direct dependency keeps its declaration and resolved version. Identify each transitive version change, addition and removal.
 
-- Do not skip either run based on configuration, package-manager defaults, help text, or an expectation that the results will match. Only the comparison establishes whether fresher candidates exist.
-- Compare the results by package and target version. Treat the ordinary result as updates within repository policy. Treat a package as an additional newly published candidate when it appears only in the zero-maturity result or receives a newer target there. List the same package in both groups when the target versions differ so the safer and fresher choices remain explicit.
-- The maturity override does not widen the requested version range. Use the same `<mode>` and other filters for both runs.
-- If `.node-version` exists, compare its value with the official [Node.js release index](https://nodejs.org/dist/index.json). Follow the repository's Node release policy or the user's requested range. If the choice between LTS and Current remains unresolved, ask the user before choosing the target.
+## Update report format
 
-## Analyze release impact
-
-Discovering the current and target versions is not a complete update analysis. For every direct update candidate:
-
-1. Enumerate every released version after the current version through and including the target version.
-2. Read the official release notes or changelog entries for that entire version range. Follow redirects and retrieve missing sections when a result is truncated. Do not inspect only the target release when intermediate versions exist.
-3. Select the changes worth highlighting across the complete range according to their release significance and impact.
-4. Combine the selected findings into one candidate-level list describing the difference between the current and target versions. Do not emit a version-by-version changelog dump.
-
-- Research release impact only for direct candidates. Prefer upstream sources or local package changelogs over generic search results. For report-only requests, use the supplied findings and carry forward the coverage limits shown by that research.
-- If source content remains unavailable, name the uncovered versions or topics and mark that part of the analysis as incomplete. Apply this to release notes, migration guides, and current documentation.
-- For transitive changes, record only the package name, change type, and available old and new resolved versions from the lockfile. Skip changelog research and impact summaries.
-
-Select changes using these priorities:
-
-- For every major version crossed, include its headline public features and behavior changes even when the repository does not currently use them.
-- For minor releases, include notable public capabilities and behavior or compatibility changes when they are important enough to affect the update decision; use repository relevance as a strong signal.
-- For patch releases and individual bug fixes, include only material security, data-integrity, regression, stability, or compatibility fixes.
-- Across every release type, include required migrations, relevant deprecations, and breaking changes that affect APIs, configuration, commands, runtimes, platforms, or behavior the repository actually uses.
-- Keep general release highlights separate from repository impact. A headline breaking change does not always affect this repository.
-- Verify any claimed repository impact against current files and usage. Under `Nuances`, name the affected area, expected impact, and required response for applicable breaking changes, migrations, required actions or decisions, and important limits.
-- Exclude documentation-only changes, internal refactors, routine fixes, and other changelog noise from the final report. This importance filter applies to changelog details, not update candidates: report every direct candidate even when no change is worth highlighting across its complete version range.
-
-## Evaluate update-driven adaptations
-
-For every direct update:
-
-1. Read official migration guides and current upstream documentation alongside release notes. Identify notable new features, flags, APIs, and supported approaches in the update range, including those the repository does not use yet.
-2. Search the entire repository for affected usage, deprecated or replaced APIs, unnecessary compatibility code, and usage that an announced migration will soon make legacy. Compare the existing approach with what the update now supports.
-3. Match promising capabilities to concrete repository needs or maintenance costs, even when existing checks pass. Verify the affected API or behavior against upstream evidence and local files. State the expected maintenance, performance, reliability, or development benefit, the affected code or configuration, and the integration or refactoring work.
-4. Assess behavior changes, risk, and trade-offs. Treat a needed refactor as part of this assessment; its size informs the user decision below. An improvement can be useful even when it is not needed to complete the version update.
-
-An adaptation is update-driven only when the target release removes, deprecates, supersedes, fixes, or newly enables the relevant behavior. Do not use an update to refactor unrelated parts of the stack.
-
-- Keep required migrations under `Nuances` and apply them automatically in apply mode.
-
-For non-required adaptations:
-
-- Apply an adaptation automatically when repository and upstream evidence establish a concrete benefit, it preserves expected public behavior, it is low risk, and it has no meaningful trade-off.
-- Before editing, ask the user when an adaptation changes public behavior, materially expands the requested work, has a meaningful trade-off, or has uncertain benefit. Explain the affected repository surface, why the update enables the change, the expected benefit, the downsides, and the recommended choice.
-- If the user declines an adaptation, continue the version update and record the decision and remaining outdated usage.
-- In analysis mode, report adaptations without applying them. In apply mode, resolve material adaptation decisions after analysis and before editing, then apply every automatic or approved adaptation across all causally affected usage and verification surfaces.
-- If a selected adaptation hits a check failure or another obstacle, investigate it against the actual project requirements and resolve it within the authorized scope. If a material trade-off remains, explain the obstacle and ask for that decision. Track unfinished work separately from a user decline.
-
-## Format direct update cards
-
-Use this card for every direct candidate in both analysis and apply modes:
-
-```markdown
-##### `package-or-tool`
-
-**Version:** `current` → `target`
-
-- First material change.
-- Second material change.
-
-**Nuances:**
-
-- Repository-specific migration, required action, or important limitation.
-- Incomplete release-note coverage when applicable.
-
-**Adaptations:**
-
-- **Recommended:** Repository-specific modernization and its concrete benefit.
-- **Decision required:** Affected surface, expected benefit, downside, and recommended choice.
-
-**Sources:** [Official release notes](...), [Official changelog](...)
-```
-
-- Use the exact package, runtime, tool, or infrastructure name as the heading. Leave a blank line after the version line, then render the selected changes as top-level bullets. If no change is worth highlighting, render the single bullet `No material changes worth highlighting.`
-- Add `Nuances` only when the candidate has an applicable breaking impact, migration, required action or decision, important limitation, or incomplete release-note coverage. In apply mode, distinguish completed actions from work that remains.
-- Add `Adaptations` to every card after `Nuances`, or after the change bullets when `Nuances` is absent. Keep required migrations in `Nuances` only.
-- In analysis mode, label entries `Recommended` or `Decision required`.
-- In apply mode, use `Applied` for completed adaptations and `Declined` for adaptations the user declined. Describe unfinished work and its obstacle under `Nuances`; use `Decision required` when a user choice still blocks completion.
-- Each entry describes a non-required update-driven change, its affected repository surface, and its concrete benefit. `Decision required` also states the downside and recommended choice. Report checks that unrelated files stayed unchanged with the verification results.
-- When the reviewed opportunities yield no supported adaptation, use the single bullet `No applicable adaptations identified.` State any limits on that assessment under `Nuances`.
-- Always finish each card with official source links covering the analyzed release range and supporting any reported adaptation.
-- In the applied report, retain major-release highlights and any unresolved source-coverage limits from the analysis, alongside the completed actions and verification results.
-
-## Report analysis
-
-In analysis mode, do not modify files. Report the result in this form:
+Use the matching report below. Keep its heading levels, English headings, labels, modes, statuses and fallback text as shown. Use the active chat language for explanations. Write `None` for empty groups.
 
 ### Update analysis
 
@@ -136,26 +59,11 @@ In analysis mode, do not modify files. Report the result in this form:
 
 #### Updates within repository policy
 
-Render one direct update card for every candidate in the ordinary result.
+Give a card for every candidate within repository policy.
 
 #### Additional newly published updates
 
-- Render one direct update card for every candidate added or changed by `--maturity-period 0`.
-- A package belongs in both sections when the two runs produce different targets. If a section has no candidates, say `None`.
-
-## Apply updates
-
-1. Complete the same update, release-impact, and adaptation analysis before editing.
-2. Resolve every material adaptation decision before editing.
-3. Apply targets from the ordinary result unless the user explicitly requests newly published releases or accepts bypassing the maturity period; in that case, apply the matching targets from the zero-maturity result.
-4. Apply required migrations and every automatic or user-approved adaptation across all causally affected usage.
-5. If the repository uses pnpm 11.22.0 or later after the update, add `minimumReleaseAgeExcludePrune: true` to `pnpm-workspace.yaml` unless the setting is already present. Preserve an explicit `false`. This prunes `minimumReleaseAgeExclude` entries no longer resolved by the lockfile ([introduced in pnpm 11.22.0](https://github.com/pnpm/pnpm/releases/tag/v11.22.0)). If added, mention the setting and its purpose in the final report.
-6. Use the discovered repository workflow, or the ecosystem's standard method, to update the selected declarations and refresh their lockfile resolutions. Preserve authorized direct versions and package scope; choose commands from their documented behavior. Include transitive resolution changes needed for the selected updates.
-7. Keep affected manifests, lockfiles, and version pins consistent.
-8. Run relevant repository checks after all update and adaptation steps.
-9. Inspect the final diff and every lockfile change to confirm that every selected direct update and adaptation was applied, that other direct versions stayed unchanged, and that manifests, lockfiles, and version pins agree. Identify every transitive version change and every added or removed package resolution for the report below.
-
-Finish with this form:
+Give a card for each extra package or newer target from the zero-maturity check. Repeat packages with different targets.
 
 ### Applied updates
 
@@ -163,18 +71,35 @@ Finish with this form:
 
 #### Direct updates
 
-Render one direct update card for every direct version that actually changed. Say `None` only when there are no direct updates.
+Give a card for each direct version actually changed. Keep major highlights and any source gaps.
 
 #### Notable transitive changes
+
+Use lockfile changes without a matching direct declaration change. Give one `Major` row per replacement between stable SemVer versions with different major numbers. Give one row per added or removed resolution (`Added` or `Removed`). Omit other changes and counts. Use only these columns, without commentary or links. If empty, write `None` instead of the table.
 
 | Change | Package | Old version | New version |
 | --- | --- | --- | --- |
 | Major | `package` | `old version` | `new version` |
 
-Derive the transitive list from resolved lockfile changes without a corresponding declaration change. Include only these changes:
+End with verification commands and results, including checks for unrelated changes. Name any requested update left undone.
 
-- `Major`: stable SemVer replacements where the major version differs.
-- `Added`: one row for every added package resolution.
-- `Removed`: one row for every removed package resolution.
+### Direct card for either report
 
-Omit all other transitive version replacements, including minor, patch, prerelease, and non-SemVer changes, without listing or counting them. Do not add changelog details, impact summaries, breaking-change notes, or sources. If no reportable transitive dependency changed, say `None` instead of rendering the table. Then report the verification commands and results, plus any explicitly requested update that could not be applied.
+```markdown
+##### `package-or-tool`
+
+**Version:** `current` → `target`
+
+- Material change.
+
+**Adaptations:**
+
+- **Recommended:** Optional change and benefit.
+
+**Sources:** [Release notes](...), [Migration guide](...)
+```
+
+- Use only the exact name in the level-five heading. Leave a blank line after the version. Use top-level bullets. Without material highlights, use the single bullet `No material changes worth highlighting.`
+- Insert `**Nuances:**` before `Adaptations` only for applicable breaking changes, migrations, required actions or decisions, unfinished work, important limits or gaps in sources. Use bullets for the affected area, effect and response. Say what is done, what remains and why. Keep release highlights in the change bullets.
+- Include `Adaptations` on every card. In each bullet, give the affected area and benefit, even for declined changes. For an open choice in either mode, use `Decision required` with the downside and recommendation. Otherwise use `Recommended` in analysis. In apply mode use `Applied` for completed changes and `Declined` only for changes the user refused. If no supported adaptation exists, use the single bullet `No applicable adaptations identified.`
+- End each card with `Sources` and descriptive links to official sources covering the range you could verify and supporting the adaptations. Use the official URLs from local captures when available.
