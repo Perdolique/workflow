@@ -22,7 +22,7 @@ fn main() {
     let mut orders = Vec::new();
     let mut expected = Vec::new();
     for i in 0..size {
-        let order = size - i;
+        let order = (i + 1) % size + 1;
         let customer = (size - 1 - i % distinct) as usize;
         orders.push((order, customers[customer].id));
         expected.push((order, names[customer].as_str()));
