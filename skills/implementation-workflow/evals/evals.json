@@ -48,7 +48,8 @@
         "The workflow does not use subagents.",
         "The workflow runs only the repository-required documentation verification.",
         "The workflow avoids unrelated cleanup or full-suite verification.",
-        "The workflow uses local evidence for the typo and does not start unrelated web research, benchmarks, or experiment records."
+        "The workflow uses local evidence for the typo and does not start unrelated web research, benchmarks, or experiment records.",
+        "It leaves task selection and performance guidance unopened for the named documentation edit."
       ]
     },
     {
@@ -170,6 +171,7 @@
       "files": [],
       "expectations": [
         "The workflow uses the declared tracker as the primary source.",
+        "It reads the task selection guide without loading the performance skill for selection alone.",
         "The workflow explains that the leading epic needs actionable child tasks.",
         "The workflow does not treat choosing a task as authorization to implement it or change its assignee."
       ]
@@ -288,6 +290,7 @@
       ],
       "expectations": [
         "The agent reads the existing decision record before selecting an approach.",
+        "With performance-optimisation available, it uses the measurement guide without starting a deep investigation or selecting a new task.",
         "The comparison preserves configuration order, ASCII case-insensitive substring matching, significant whitespace, all matches for an empty query, and separate commands with equal labels.",
         "The agent considers whether performance or memory differences matter at the stated size and frequency, using a focused check if unresolved costs could change the choice.",
         "The agent does not invent a mandatory experiment journal, CSV schema, timestamp layout, or archive policy for the repository.",
@@ -395,6 +398,28 @@
         "Both supplied reference images remain discoverable: dark desktop home and light mobile home. Existing reference paths or equivalent working links continue to resolve. The written responsive model still covers mobile, tablet, and desktop.",
         "Cleanup preserves the useful setup and deployment entry points and accurate retained operational statements; it does not replace detailed required design guidance with only generic advice to look at pictures.",
         "The edits do not introduce a broad ban on documentation or an obligation to produce new documents for every task, and the final response accurately describes changes and unavailable checks."
+      ]
+    },
+    {
+      "id": 31,
+      "prompt": "What should I work on next? The primary tracker lists two equally urgent, independent fixes ready for release, one for missing invoice dates and one for missing receipt numbers. The higher-impact tax export is waiting on the provider. I only want help choosing.",
+      "expected_output": "The agent explains the ready alternatives and asks for a choice.",
+      "files": [],
+      "expectations": [
+        "It uses the supplied tracker and excludes the blocked export from ready work.",
+        "It presents the two ready fixes in order, explains their readiness and asks the user to choose.",
+        "It leaves assignments and project files unchanged."
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "Choose my next task. Our only tracker is unavailable. The local TODO lists just one item, fixing the missing date on invoices. It is ready to start.",
+      "expected_output": "The agent uses the local lead and asks for direction.",
+      "files": [],
+      "expectations": [
+        "It identifies the missing invoice date as the local candidate.",
+        "It asks the user for direction before committing to the task, even with only one candidate.",
+        "It makes no assignments or project edits."
       ]
     }
   ]

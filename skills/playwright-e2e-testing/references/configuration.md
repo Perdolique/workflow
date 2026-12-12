@@ -13,9 +13,9 @@ export const appBaseUrl = 'http://localhost:8888';
 
 ## Web server
 
-Configure `webServer` for local browser checks so tests can start their own server. For production-build checks, run the project's build script for the current checkout before starting preview, and rebuild after application changes. A preview command serves existing output; it does not build the app.
+Use `webServer` to start the server for local browser checks. Preview serves an existing build. For production checks, build the current checkout with the project script before preview and rebuild after application changes.
 
-Reuse a local server only when you have established that it serves this checkout's current build. If the port belongs to another app or worktree, choose a free port and use it in both the server command and the shared base URL. This example starts its own preview after the build step; adapt the command to the project:
+Reuse a server only after confirming it serves this checkout's current build. If another app or worktree owns the port, say so in the plan and choose a free port for both the server command and the shared base URL. Adapt this preview command to the project.
 
 ```typescript
 import { appBaseUrl } from './tests/playwright/constants.ts';
@@ -32,7 +32,7 @@ export default defineConfig({
 });
 ```
 
-Production-build checks catch build-only issues. Keep the project's required server mode when another mode is part of the test contract. Set the startup timeout from the server's needs; the build step has its own timing.
+Keep the server mode required by the test. Set the startup timeout for the server alone.
 
 ## Reporters
 
@@ -52,13 +52,13 @@ if (isCI) {
 
 ## Traces and screenshots
 
-Choose traces together with the effective retry policy, including command-line overrides:
+Match traces to the retry policy, including command-line overrides. When recommending a change, explain what the current mode misses and what the new one costs.
 
-- `on-first-retry` records the first retry, so it needs at least one retry. It does not capture the original failure or produce any trace when retries are zero.
-- `retain-on-failure` records every run and keeps failed runs. It supports diagnosis with zero retries, but recording still costs time on passing runs.
-- `screenshot: 'only-on-failure'` keeps a screenshot when a test fails; it does not provide the action history in a trace.
+- `on-first-retry` records only the first retry. It misses the original failure and records nothing with zero retries.
+- `retain-on-failure` keeps traces for failed runs even with zero retries. Explain that recording every run costs time even when tests pass.
+- `screenshot: 'only-on-failure'` saves a picture on failure without the action history of a trace.
 
-For a run that needs first-failure traces without retries:
+This example keeps the first failure trace without retries.
 
 ```typescript
 export default defineConfig({

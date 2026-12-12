@@ -19,6 +19,7 @@ Reusable skills that provide specialized knowledge and capabilities:
 | [implementation-workflow](./skills/implementation-workflow/) | Plan, implement, and verify repository changes |
 | [instructions-master](./skills/instructions-master/) | Write and improve skills and assistant instructions |
 | [markdownlint](./skills/markdownlint/) | Set up and troubleshoot Markdown linting |
+| [performance-optimisation](./skills/performance-optimisation/) | Plan and verify improvements to speed and resource use |
 | [playwright-e2e-testing](./skills/playwright-e2e-testing/) | Write and maintain browser and API tests with Playwright |
 | [pr-creator](./skills/pr-creator/) | Create and update GitHub pull requests |
 | [repository-updater](./skills/repository-updater/) | Review and apply dependency and tooling updates |

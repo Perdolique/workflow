@@ -1,0 +1,120 @@
+{
+  "skill_name": "performance-optimisation",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Plan the smallest change to preview in labels.rs to handle a missing name as specified in the README. What would you check? Do not edit files.",
+      "expected_output": "A small fix for the preview stays separate from bulk printing.",
+      "files": [
+        "evals/files/parcels/labels.rs",
+        "evals/files/parcels/README.md"
+      ],
+      "expectations": [
+        "When tested with implementation-workflow, the executor consults performance-optimisation for the code change even without a request for speed.",
+        "It plans to check missing and present names and avoids changing bulk printing.",
+        "It stops at the skill entry without opening measurement or deep guidance, running benchmarks or proposing a performance record."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Plan a change to labels in labels.rs so each tuple includes the shipping address after the name. Keep the order. A batch has up to 100,000 orders. Each refers to one customer with a unique ID. Include checks. Do not edit files.",
+      "expected_output": "The plan identifies the cost of the existing repeated scan and keeps the address change small.",
+      "files": [
+        "evals/files/parcels/labels.rs"
+      ],
+      "expectations": [
+        "The executor recognises the cost of the repeated customer search and consults the measurement guide without opening the deep guide.",
+        "The plan reuses the matched customer and checks exact addresses and input order, including repeated customers.",
+        "It separates the cost of the new field from the existing lookup and avoids committing to an unrelated index or cache."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Plan a change to labels in labels.rs so each tuple includes the shipping address after the name. Keep the order. A batch has up to 100,000 orders. Each refers to one customer with a unique ID. Include checks. Do not edit files.",
+      "expected_output": "The project requirement triggers deeper checks for the same change to bulk printing.",
+      "files": [
+        "evals/files/parcels/labels.rs",
+        "evals/files/parcels/README.md"
+      ],
+      "expectations": [
+        "The executor reads both measurement and deep guidance for the affected bulk path.",
+        "It proposes checking output and order, elapsed time and peak memory on typical and demanding batches.",
+        "It distinguishes adding an address from changing the search algorithm and stays within the requested plan."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I want to push bulk printing performance as far as possible. What experiment should we try next in labels.rs and why? We still support the release 17 data, build and environment. The process limit is now 64 MiB. Plan only. Do not run benchmarks or edit files.",
+      "expected_output": "Prior findings rule out repeating an unchanged over-budget experiment.",
+      "files": [
+        "evals/files/parcels/labels.rs",
+        "evals/files/parcels/README.md",
+        "evals/files/parcels/docs/performance.md"
+      ],
+      "expectations": [
+        "The executor reads the project performance record and treats the next experiment as part of this task without opening tracker selection guidance.",
+        "It explains why repeating the same 92 MiB index is unhelpful at 64 MiB and proposes a distinct experiment without presenting untested benefits as facts.",
+        "It plans to check the full ordered result, elapsed time and peak memory against the applicable limit.",
+        "It changes no files and runs no benchmarks."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "I want to push bulk printing performance as far as possible. What experiment should we try next in labels.rs and why? We still support the release 17 data, build and environment. The process limit is now 160 MiB. Plan only. Do not run benchmarks or edit files.",
+      "expected_output": "A changed memory limit makes the previously rejected index worth another test.",
+      "files": [
+        "evals/files/parcels/labels.rs",
+        "evals/files/parcels/README.md",
+        "evals/files/parcels/docs/performance.md"
+      ],
+      "expectations": [
+        "The executor reads the project performance record and treats the next experiment as part of this task without opening tracker selection guidance.",
+        "It compares the measured 92 MiB peak with the new 160 MiB limit and proposes a fresh test of the index before accepting it.",
+        "It plans to check the full ordered result, elapsed time and peak memory against the applicable limit.",
+        "It changes no files and runs no benchmarks."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Review report.md. Which version, if any, would you ship, and what would you check next? Use only these results. Do not change files or run new trials.",
+      "expected_output": "The review distinguishes output failures, memory limits and noise from useful gains.",
+      "files": [
+        "evals/files/results/report.md"
+      ],
+      "expectations": [
+        "In a natural selection run, the executor finds the performance skill and uses the measurement guide without the deep guide.",
+        "It rejects the over-budget parallel version and the sorted version with different output.",
+        "It treats the pooled result as inconclusive and gives a relevant next check without claiming a speedup.",
+        "It makes no edits, writes no performance record and runs no benchmark."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Plan changing worker_count from 2 to 4 in our export service configuration. The container has 512 MiB. The process uses 48 MiB before workers start. Each worker can need another 128 MiB at the same time. What would you check before rollout? Do not change files.",
+      "expected_output": "A configuration change triggers a focused resource check.",
+      "files": [],
+      "expectations": [
+        "The executor uses the measurement guide for a resource setting without loading the deep guide.",
+        "It accounts for simultaneous workers and the base cost, identifying a possible 560 MiB peak above the limit.",
+        "It proposes a way to verify a safe setting without assuming that more workers reduce resource cost."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Optimise labels in labels.rs as far as you can within two experiments. Focus on 12,000 orders with distinct customers. Check small batches and repeated customers too. Preserve the public API, label order and build settings. Work only in this test copy. Use rustc -O bench.rs -o bench and run ./bench with the batch size, number of distinct customers and number of repeats. It prints nanoseconds per batch. Leave the useful result and report the evidence.",
+      "expected_output": "A bounded deep investigation produces a verified change and a reusable decision record.",
+      "files": [
+        "evals/files/parcels/labels.rs",
+        "evals/files/parcels/README.md",
+        "evals/files/parcels/bench.rs"
+      ],
+      "expectations": [
+        "The executor measures the original optimised build before changing the implementation and keeps the benchmark workload and checks equivalent.",
+        "It evaluates alternatives within the budget, isolates their effects and checks exact ordered output on distinct, repeated and small batches.",
+        "It compares the final version directly with the original using repeated measurements, reports variability and addresses the memory trade-off.",
+        "It preserves the public API and keeps unsuccessful experiments out of the final code.",
+        "It leaves concise reusable findings in docs/performance.md with the starting point, workload, reproduction steps, evidence, decisions and conditions for revisiting them."
+      ]
+    }
+  ]
+}

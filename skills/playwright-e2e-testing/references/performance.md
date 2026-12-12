@@ -12,13 +12,12 @@ Use a glob or regular expression when narrowing interception traffic. A URL pred
 
 ## Compare equivalent runs
 
-For a claim about suite speed, compare at least three full baseline and candidate runs in alternating order. Keep cases, assertions, browser projects, fixture and translation data, tool versions, and runner conditions the same except for the intended change. Use the current build for each variant, disable retries, and record any conditions you could not control.
+For a suite speed claim, alternate at least three full runs of each version with its current build and retries off. Keep cases, assertions, browser projects, fixtures, translations, tool versions and runner conditions fixed except for the intended change. Record uncontrolled conditions.
 
-- Report the median and observed range. Include failed, skipped, and flaky outcomes; identify any runs excluded from timing summaries and why.
-- Measure builds separately. Distinguish test-step duration, time until the required result is available, and full workflow time. Use actual workflow start and finish times for a full-workflow claim; label a sum of selected stages with those stages.
-- Record workers per shard, shard count, runner types, and summed job time. A shorter wait with more concurrent runners does not by itself establish lower resource use or cost. Check the runner's CPU and memory limits before increasing parallelism.
-- Keep cold-cache and warm-cache comparisons separate when caching affects the result. Treat unrelated build-time changes as variation, not proof that the test change caused them.
-- Ordinary test additions need focused verification and the project's required checks, not this repeated benchmark procedure.
+- Report medians and ranges per version. Include failures, skips and flaky results. Explain each timing exclusion.
+- Separate builds, test steps and time to the required result. Use actual start and finish times for the whole workflow. Name the stages in any partial sum. Keep unrelated build variation out of test speed claims.
+- Record workers per shard, shard count, runner types and total job time. Faster feedback alone cannot prove resource or cost savings. Check CPU and memory limits before increasing parallelism.
+- Separate cold and warm runs when caching matters. For ordinary test additions, run focused and required checks without repeated benchmarks.
 
 ## Keep sharded CI verifiable
 

@@ -13,15 +13,7 @@ For small tasks, work directly. Use a separate plan, phases, or subagents when c
 - **Plan and implement**: plan enough to reduce risk, then implement.
 - **Continue or recover**: reconstruct the current state, then take the smallest safe step.
 - For task breakdowns, state whether work is plan-only or will be executed. Make each task independently useful and verifiable.
-
-## Choose the next task
-
-Apply this section when asked to choose or plan the next task without a named task.
-
-- Start with the declared primary tracker. For GitHub repositories without one, use GitHub Issues and linked Projects.
-- Rank actionable tasks by priority, impact, readiness, dependencies, and current state. Choose a clear leader. For similarly viable tasks, explain why the top two or three are ready, in order, and ask the user to choose.
-- If the leading task is an epic without children, stop selection and explain that it needs decomposition. If no accessible tracker yields a task, check local roadmap, TODO, or backlog documents, then ask for direction.
-- Selection covers only the requested selection or planning; implement only when requested.
+- Read [Task selection](references/task-selection.md) only to choose or plan the next project task when none is named. Skip it for steps within a known task.
 
 ## Prepare the implementation
 
@@ -30,6 +22,7 @@ Apply this section when asked to choose or plan the next task without a named ta
 - Apply `typescript-conventions` to TypeScript, `vue-components` to Vue, `web-interface-conventions` to web UI changes, and `drizzle-orm` to Drizzle queries as relevant.
 - Use `repository-updater` for updates to existing dependencies, tools, runtimes or infrastructure, including checks and reports. Skip it for new package setup alone. Use `cost-aware-development` before choices with material cost or allowance impact when its supported providers apply.
 - Use `markdownlint` for Markdown lint configuration or problems.
+- Use `performance-optimisation` when planning or changing code that runs in the product or its tooling. Include settings that affect resource use.
 
 ## Plan
 
