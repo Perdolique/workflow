@@ -5,7 +5,7 @@ Use this procedure for a test-performance task. Preserve the protected contracts
 ## Find the cost
 
 1. Record the current command, test inventory, outcomes, Vitest and Node.js versions, coverage mode, pool, workers, isolation, and runner CPU and memory limits.
-2. Inspect the duration breakdown and slow files. Separate test execution from imports, transforms, environment creation, and worker startup. A large setup cost needs a different change from a slow calculation or real-time wait.
+2. Use the timing breakdown and slow files to separate test execution from imports, transforms, environment setup and worker startup. Report the largest measured costs and match the change to them.
 3. Check the expensive boundary first. Use Node for files whose tests, imports, and setup do not need browser APIs. Keep shared setup small and use controlled timers for application delays when real elapsed time is not the contract.
 4. Compare pool, cache, and worker options supported by the installed version only when they address the measured cost. `vpx vitest doctor` can help, but it runs the suite several times under different settings.
 
@@ -18,12 +18,11 @@ Use this procedure for a test-performance task. Preserve the protected contracts
 
 ## Compare equivalent runs
 
-For a claim about suite speed, run at least three full baseline and candidate runs in alternating order. Keep test cases, assertions, input data, dependency versions, coverage, and runner conditions the same except for the intended change. Record the changed settings and any conditions you could not control.
+For a suite speed claim, alternate at least three full runs of each version. Keep cases, assertions, inputs, dependencies, coverage and runner conditions fixed except for the intended change. Record changed settings and uncontrolled conditions.
 
-- Report median elapsed time and the observed range for each variant. Include failed, skipped, and flaky outcomes; identify any runs excluded from timing summaries and why.
-- Report worker count and observed memory alongside elapsed time. A faster run that exceeds memory limits or breaks isolation is not a usable improvement.
-- Compare the test command separately from dependency installation, application builds, and the whole CI workflow. Use actual workflow start and finish times for a whole-workflow claim; label a sum of selected stages with those stages. Use summed job time and runner types when discussing resource cost; elapsed time alone does not establish lower cost.
-- For a shared configuration change, verify the full affected suite after focused checks. A change to one ordinary test does not require this benchmark procedure.
+- For each version report median elapsed time, range, workers and observed memory. Include failures, skips and flaky results. Explain each timing exclusion. Reject changes that break isolation or exceed memory limits.
+- Separate test time from installation and builds. Use actual start and finish times for the whole workflow. Name the stages in any partial sum. Assess resource cost from total job time and runner types.
+- After focused checks of a shared configuration change, verify the full affected suite. Ordinary test edits need no benchmark.
 
 ## Sources
 
