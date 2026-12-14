@@ -43,7 +43,7 @@ Use `$codex-release-review` in this repository to request a release review and c
 
 ### Using skills
 
-Install or update the global skills and Playwright CLI, including Chromium. Requires Node.js 26 and Vite+ (`vp` and `vpx`). Run this command from the repository root on Windows, macOS, or Linux:
+Install or update the global skills and Playwright CLI, including Chromium. Requires Git, Node.js 26 and Vite+ (`vp` and `vpx`). Run this command from the repository root on Windows, macOS, or Linux:
 
 ```sh
 pnpm run setup:skills
@@ -55,7 +55,15 @@ To run setup directly from PowerShell on Windows:
 .\scripts\setup-global-skills.ps1
 ```
 
-Add `--verbose` to either command for detailed output. Setup prints the full log path and preserves your existing Playwright config.
+Setup checks installed skills while Git finds published Workflow skills under `skills/` without a GitHub API token. In a terminal, each check shows its count as soon as it finishes.
+
+Once both checks pass, setup processes the repositories in parallel. In a terminal, each repository shows its first result as soon as it is ready, then adds a row every 150 ms. Several groups can grow at once. The progress bar counts results across all repositories. If space is limited, only the latest rows stay visible until the full group appears in the terminal history.
+
+Use `--verbose` for details. Verbose and redirected output use a fixed repository order with no animation or delay. The log groups diagnostics by repository.
+
+Setup logs each repository's results before animating them. If a batch fails, the report keeps confirmed successes and marks individual failures as `Failed`. An `Unverified` result can mean that the source no longer lists the skill. Check the log at the path shown.
+
+If a command fails, setup waits for the other repositories to finish and skips the Playwright steps. Run setup again after fixing the error. Setup preserves your existing Playwright config.
 
 Setup includes the full official Figma skill packages from [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide/tree/main/skills), including their references and scripts: `figma-use` for editable Figma elements through MCP, `figma-generate-library` for tokens, styles, and component libraries from code, `figma-generate-design` for screens built from design system components, and `figma-create-new-file` for new files.
 
@@ -66,6 +74,12 @@ vpx skills add figma/mcp-server-guide --global --skill figma-use figma-generate-
 ```
 
 The upstream Figma packages also link to separate Code Connect, Slides, and motion skills, which are outside this set. The token scope link in `figma-use/references/working-with-design-systems/wwds-variables.md` has the wrong relative path upstream; use `../../../figma-generate-library/references/token-creation.md` from that file instead.
+
+Setup also installs the [`hono` skill](https://github.com/honojs/skills/tree/main/skills/hono) for building and testing Hono apps. To install it on its own, run the following command.
+
+```bash
+vpx skills add honojs/skills --global --skill hono --agent universal --yes
+```
 
 Start a new agent session after installation so it can discover the skills. If they are still missing, restart the agent app.
 
