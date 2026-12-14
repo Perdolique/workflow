@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import timers from 'node:timers/promises'
-import { stripVTControlCharacters } from 'node:util'
+import { fileURLToPath } from 'node:url'
+import { promisify, stripVTControlCharacters } from 'node:util'
 import { reportSetup, setupMcp } from './setup-codex-mcp.ts'
 
 const template = {
@@ -562,4 +564,91 @@ test('paces interactive rows by the remaining time after OAuth', async t => {
   await reportSetup(results)
   assert.deepEqual(rowTimes, [1650, 1650, 1650, 1650])
   assert.deepEqual(waits, [])
+})
+
+async function runMcpCli(mode: 'interactive' | 'redirected' | 'windows') {
+  const server = `
+const lines = require('node:readline').createInterface({ input: process.stdin });
+lines.on('line', line => {
+  const { id, method } = JSON.parse(line);
+  if (!id) return;
+  let result = {};
+  if (method === 'config/read') {
+    result = { layers: [{ name: { type: 'user' }, config: {}, version: 'test' }] };
+  }
+  if (method === 'mcpServerStatus/list') {
+    console.error('Server diagnostic');
+    result = { data: [{ name: 'figma', authStatus: 'notLoggedIn', toolsError: 'Auth required' }] };
+  }
+  console.log(JSON.stringify({ id, result }));
+});
+`
+
+  const serverCode = JSON.stringify(server)
+  const interactive = mode !== 'redirected'
+
+  const preload = `
+import childProcess from 'node:child_process';
+import { EventEmitter } from 'node:events';
+import { syncBuiltinESMExports } from 'node:module';
+const spawn = childProcess.spawn;
+childProcess.spawn = command => {
+  if (command.startsWith('codex app-server')) return spawn(process.execPath, ['-e', ${serverCode}]);
+  const login = new EventEmitter();
+  if (command === 'codex') {
+    Object.defineProperty(process, 'platform', { value: 'win32' });
+    const error = Object.assign(new Error('Only codex.cmd is installed'), { code: 'ENOENT' });
+    process.nextTick(() => login.emit('error', error));
+  } else {
+    console.log(command);
+    process.nextTick(() => login.emit('close', 0));
+  }
+  return login;
+};
+syncBuiltinESMExports();
+process.stdin.isTTY = process.stdout.isTTY = ${interactive};
+process.env.TERM = 'xterm-256color';
+`
+
+  const encoded = encodeURIComponent(preload)
+  const scriptUrl = new URL('./setup-codex-mcp.ts', import.meta.url)
+  const script = fileURLToPath(scriptUrl)
+  const exec = promisify(execFile)
+  const args = ['--import', `data:text/javascript,${encoded}`, script, 'figma']
+  const run = exec(process.execPath, args, { timeout: 5000 })
+  const answer = mode === 'windows' ? 'y\n' : 'n\n'
+
+  run.child.stdin?.end(answer)
+
+  return run
+}
+
+test('animates MCP setup and restores the cursor before asking about OAuth', async () => {
+  const { stdout, stderr } = await runMcpCli('interactive')
+  const output = stripVTControlCharacters(stdout)
+
+  assert.match(output, /[\u2800-\u28ff] Starting Codex.*[\u2800-\u28ff] Configuring MCP servers.*Added +figma/s)
+  assert.match(output, /[\u2800-\u28ff] Checking OAuth for figma/)
+  assert.match(stdout, /Added.*\x1b\[\?25l.*Checking OAuth.*\x1b\[\?25h.*Sign in to figma now\?/s)
+
+  const prompt = stdout.split('Sign in to figma now?')[1]
+
+  assert.doesNotMatch(prompt, /[\u2800-\u28ff]|\x1b\[\?25l/)
+  assert.equal(stderr.trim(), 'Server diagnostic')
+})
+
+test('accepts a successful Windows login when only codex.cmd is available', async () => {
+  const { stdout, stderr } = await runMcpCli('windows')
+
+  assert.match(stdout, /codex mcp login -- "figma"/)
+  assert.doesNotMatch(stderr, /Sign-in did not complete/)
+})
+
+test('keeps redirected MCP output free of animation and OAuth prompts', async () => {
+  const { stdout, stderr } = await runMcpCli('redirected')
+  const output = stripVTControlCharacters(stdout)
+
+  assert.equal(output, 'Added    figma\n')
+  assert.doesNotMatch(stdout, /\x1b\[\?25/)
+  assert.equal(stderr, '')
 })

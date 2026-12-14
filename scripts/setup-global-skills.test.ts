@@ -659,7 +659,7 @@ test('paces each repository independently in the normal terminal view and keeps 
   assert.equal(waits?.length, 13)
   assert.match(tty.stdout, /\x1b\[\?25l.*0\/18.*18\/18.*\x1b\[\?25h/s)
   assert.match(rows, /18 skills processed in .*18 unchanged.*Playwright CLI/s)
-  assert.match(tty.stdout, /\r\x1b\[2K/)
+  assert.match(rows, /[\u2800-\u28ff] Playwright CLI.*✓ Playwright CLI.*[\u2800-\u28ff] Chromium.*✓ Chromium/s)
 
   const help = await f.run(['--help'])
 

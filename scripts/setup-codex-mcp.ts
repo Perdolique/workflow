@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
 import timers from 'node:timers/promises'
 import { debuglog, isDeepStrictEqual, styleText } from 'node:util'
+import { SetupProgress, supportsProgress } from './setup-progress.ts'
 
 type CodexRequest = (method: string, params: Record<string, unknown>) => Promise<unknown>
 
@@ -390,7 +391,9 @@ async function signInToMcp(name: string) {
       stdio: 'inherit'
     })
 
-    [exitCode] = await once(shim, 'close')
+    const [code] = await once(shim, 'close')
+
+    exitCode = code
   }
 
   if (exitCode !== 0) throw new Error('Codex login failed.')
@@ -416,6 +419,9 @@ async function main() {
     return
   }
 
+  const interactive = process.stdin.isTTY && process.stdout.isTTY
+  const progress = interactive && supportsProgress ? new SetupProgress() : undefined
+
   // Keep the shell command fixed so Windows can resolve codex.cmd as well.
   const app = spawn('codex app-server --strict-config', {
     shell: true,
@@ -435,8 +441,11 @@ async function main() {
 
   diagnostics.on('line', line => {
     if (checkingOAuth && line.includes('rmcp::transport::worker:') && line.includes('when AuthRequired(AuthRequiredError')) {
+      if (debug.enabled) progress?.clear()
+
       debug('%s', line)
     } else {
+      progress?.clear()
       process.stderr.write(`${line}\n`)
     }
   })
@@ -480,7 +489,9 @@ async function main() {
   async function requestWithOAuthProgress(method: string, params: Record<string, unknown>) {
     checkingOAuth = true
 
-    process.stdout.write('  Checking OAuth…')
+    const label = `Checking OAuth for ${params.serverName}`
+
+    progress?.startTask(label)
 
     try {
       return await request(method, params)
@@ -490,8 +501,7 @@ async function main() {
 
       checkingOAuth = false
 
-      process.stdout.clearLine(0)
-      process.stdout.cursorTo(0)
+      progress?.stop()
     }
   }
 
@@ -499,6 +509,7 @@ async function main() {
   app.stdin.on('error', () => {})
 
   try {
+    progress?.startTask('Starting Codex')
     await once(app, 'spawn')
 
     await request('initialize', { clientInfo: {
@@ -507,9 +518,11 @@ async function main() {
     } })
 
     await send({ method: 'initialized' })
+    progress?.startTask('Configuring MCP servers')
 
     const results = await setupMcp(catalogue, names, request)
-    const interactive = process.stdin.isTTY && process.stdout.isTTY
+
+    progress?.stop()
 
     const oauth = interactive ? {
       request: requestWithOAuthProgress,
@@ -519,6 +532,7 @@ async function main() {
 
     await reportSetup(results, oauth)
   } finally {
+    progress?.stop()
     app.stdin.end()
     lines.close()
   }

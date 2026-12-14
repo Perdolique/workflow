@@ -5,7 +5,8 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { stripVTControlCharacters, styleText } from 'node:util'
 import type { SkillStatus } from './skill-progress.ts'
-import { hideCursor, PreparationProgress, SkillProgress } from './skill-progress.ts'
+import { SetupProgress, supportsProgress } from './setup-progress.ts'
+import { SkillProgress } from './skill-progress.ts'
 
 interface SkillSource {
   label: string;
@@ -51,7 +52,7 @@ const totalSteps = sources.length + 3
 const home = homedir()
 const args = process.argv.slice(2)
 const verbose = args.includes('--verbose')
-const inline = process.stdout.isTTY && process.env.TERM !== 'dumb' && !verbose
+const inline = supportsProgress && !verbose
 let logFile: string | undefined
 let stepOutput = ''
 let stepLabel = 'Startup'
@@ -157,18 +158,25 @@ function startStep(label: string) {
 
 async function step(label: string, action: () => Promise<string>) {
   const prefix = startStep(label)
-  const width = (process.stdout.columns || 80) - 1
-  const pending = inline ? `  ⠋ ${label}`.slice(0, width) : `${prefix}...\n`
+  const progress = inline ? new SetupProgress() : undefined
 
-  process.stdout.write(pending)
+  if (progress) progress.startTask(label)
+  else process.stdout.write(`${prefix}...\n`)
 
-  const result = await action()
+  let result: string
+
+  try {
+    result = await action()
+  } finally {
+    progress?.stop()
+  }
+
   const summary = `${prefix}: ${result}\n`
 
   record(summary)
 
   const tick = styleText('green', '✓')
-  const output = inline ? `\r\x1b[2K  ${tick} ${label}  ${result}\n` : summary
+  const output = inline ? `  ${tick} ${label}  ${result}\n` : summary
 
   process.stdout.write(output)
 }
@@ -322,7 +330,7 @@ async function syncSkills(source: SkillSource, names: string[], installed: Insta
 }
 
 async function prepareSkills(directory: string) {
-  const progress = inline ? new PreparationProgress() : undefined
+  const progress = inline ? new SetupProgress() : undefined
 
   async function check<T>(label: string, action: (write: typeof writeOutput) => Promise<T[]>) {
     const chunks: OutputChunk[] = []
@@ -568,8 +576,6 @@ async function main() {
   await writeFile(logFile, '', { mode: 0o600 })
   process.stdout.write(`Setup log: ${logFile}\n`)
 
-  if (inline) hideCursor()
-
   const prepared = await prepareSkills(directory)
 
   if (!prepared) return
@@ -610,8 +616,6 @@ function recordFailure(error: unknown) {
 try {
   await main()
 } catch (error) {
-  if (inline) process.stdout.write('\r\x1b[2K')
-
   const message = recordFailure(error)
 
   process.stderr.write(message)
