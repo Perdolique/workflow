@@ -1,6 +1,6 @@
 # Shared review rules
 
-- Read the full feature brief by ID before opening source files or evidence that contains code. Pass the same ID when delegating. Keep candidate findings and verdicts in their own messages.
+- When you receive an assignment, read the full brief before opening source files or evidence with code. Keep findings and verdicts separate from the brief.
 - Review only the assigned scope. Follow related code as needed to establish behavior or evidence.
 - Before reviewing code, apply all other relevant skills, including any omitted from the handoff. The assigned instruction files cover code-review.
 - In every role, check applicable instructions, domain practice, and comparable code even when tests pass. Check that examples serve the same purpose and fit the language, framework, and supported versions. Respect priority and scoped exceptions. Avoid copying legacy patterns or known defects for consistency.

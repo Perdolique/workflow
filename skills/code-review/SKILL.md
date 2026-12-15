@@ -7,11 +7,27 @@ license: Unlicense
 # Code review
 
 - Keep repository files read-only.
-- Use collaboration messages for review state.
+- Follow the user's choice of reviewers and limits on delegation at every step.
+- Use collaboration messages for shared review state.
+- Show all source IDs in reports, inline comments and follow-ups, including merged findings.
+- For an internal assignment, follow only the assigned steps and their references.
 
 ## Review entry point
 
-- Use the [launch rules](references/launch.md) to launch one orchestrator marked `internal-review-orchestrator` with the [orchestrator instructions](references/orchestrator.md). Pass the repository or worktree, review request and scope, applicable user instructions, sourced requirements and decisions, and available validation evidence.
-- Forward material review updates to the user and new requirements or decisions to the orchestrator. Use the orchestrator's report as the user-facing review. If it cannot finish, report the blocked scope and any confirmed findings.
-- Show each finding's original ID in the report, inline comments and follow-ups. For merged findings, show all source IDs.
-- For an internal assignment, read the files for that assignment. The [orchestrator instructions](references/orchestrator.md) link to the three workflow steps, [specialist instructions](references/specialist.md) link to child reviews, and [validation instructions](references/validation.md) cover validator and resolver assignments.
+- For a plan only, choose the review approach and return the [plan](references/planning.md) before reviewing code or launching agents.
+- When resuming a review, use the completed work. For a report only, follow [Step 3](references/orchestrator.md#step-3-report-the-review) without inspecting code again.
+- For a new review, use item 1 in [Plan the review](references/planning.md) to identify the target and entry points. Check the diff, callers, requirements and evidence. Reassess as you learn more.
+- Use [team review](#team-review) for requested specialists. If the user limits the review to one narrow journey and leaves the choice open, [review it directly](#direct-review) with its tests.
+- Use a team for several substantial, independent checks. In a full review, split complex UI or state changes and their extensive tests between specialists, even for one feature.
+- Otherwise, review the change yourself. Keep related checks together.
+
+## Direct review
+
+- Apply the [shared rules](references/review.md) and relevant [role checks](references/roles.md) yourself, including readability and CSS where applicable.
+- If the user requests a second opinion or a high-impact question needs an independent check, use the [launch rules](references/launch.md) for one [review child](references/child-review.md). Send the [brief](references/planning.md#feature-brief), question and relevant checks without your verdict.
+- Give each candidate a stable ID. Use the [validation rules](references/validation.md) to check findings, child evidence and proposed fixes. Resolve disagreements yourself. Use the [report format](references/orchestrator.md#report-format) for your decisions.
+
+## Team review
+
+- Coordinate the [three review steps](references/orchestrator.md) yourself. Launch specialists directly. Send all unvalidated candidates to one fresh validator, including when you resume a team review.
+- Share material updates with the user. Report confirmed findings and any unfinished scope.

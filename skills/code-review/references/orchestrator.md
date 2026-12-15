@@ -1,28 +1,30 @@
 # Orchestrate the review
 
-As `internal-review-orchestrator`, run the three steps and return the report to the main agent.
-
 ## Step 1: Plan the review
 
-Use the [launch rules](launch.md) to start one planner. Pass the review handoff, applicable user instructions, the names from the [role index](roles.md), [planning instructions](planning.md), and [model policy](models.md).
+Make the [plan](planning.md) yourself using the [role index](roles.md) and [model settings](models.md). Reuse the context you already checked.
 
 ## Step 2: Run the review
 
-- Post the plan's feature brief once in a review channel and record its message ID. Keep candidate findings and verdicts in their own messages.
-- Use the [launch rules](launch.md) to start one specialist per assignment. Use the [role index](roles.md) to resolve assigned roles to checklist paths. Pass those paths, the brief ID, relevant shared context, routing, and [specialist instructions](specialist.md).
-- Collect the specialists' validated decisions, priorities, evidence, proposed fixes and their assessments, completed scope, and open items.
-- When authoritative information changes the brief, publish a complete update and give affected active and later agents the new ID. Use the [resolver](#resolver) if new context or expertise can settle unresolved candidates or authoritative information could change a decision, priority or fix assessment.
+- If a review channel is available, post the feature brief once. Keep candidates and verdicts separate from the brief.
+- Use the [launch rules](launch.md) to start one [specialist](specialist.md) per assignment. Run independent assignments in parallel within the user's limits. Pass the brief, relevant context, routing and assigned checklist paths from the [role index](roles.md).
+- Collect the scope, open items and candidates from all specialists. If any candidates lack a validation decision, use the [launch rules](launch.md) for one fresh [validator](validation.md). Send only those candidates, including duplicates, with each ID, location, claim, evidence, proposed fixes and prior results.
+- When authoritative information changes the brief, post the full update if a channel is available. Send the new ID or full brief to affected active agents and later agents.
+- Use the [resolver](#resolver) when new evidence or expertise could settle an unresolved ID or change a decision, priority or fix assessment.
 
 ## Step 3: Report the review
 
-- Use only the collected reports and current decisions to write the report. Launch a [resolver](#resolver) only when validated reports still disagree, and only for the conflicting IDs.
+Use only current reports and decisions. Check for one decision per candidate ID. Mark missing decisions as unresolved. For conflicting decisions, use the [resolver](#resolver) only for the affected IDs.
+
+### Report format
+
 - Give each confirmed ID one final comment or explicitly list it as a source of a comment on the same root cause. Priority controls order and labels. Account for every confirmed ID, including low-priority findings.
 - Include a proposed fix in a final comment only when the current validation supports it.
 - Report the number of confirmed findings, final comments, duplicate merges, and omitted findings. Count each extra confirmed ID folded into a shared comment as one merge. The omitted count must be zero.
-- Report the target, checked scope, actual reviewers and validators, and model escalations with reasons. Summarize the findings and include each final comment.
-- Include open items under [Review results](results.md). Verify and deduplicate `Human review` items, or use `None.` when there are none.
+- Report the target, checked scope, actual reviewers and validators, and any changes to the default model or effort with reasons. Summarize the findings and include each final comment.
+- Follow [Review results](results.md) for scope, findings and open items. Verify and deduplicate `Human review` items, or use `None.` when there are none.
 
 ## Resolver
 
-- Use a fresh internal agent with the [final finding validator instructions](validation.md). Give it only the affected candidates with their IDs, any proposed fixes, prior validation results and evidence, and the new evidence or conflicting reports. Use the [launch rules](launch.md) to pass the current brief reference and relevant guidance.
-- Use the resolver's full results for the affected IDs. Preserve unaffected results and completed reproduction evidence. Keep the reviewer's original assignment complete without rerunning it.
+- Use a fresh internal agent with the [final finding validator instructions](validation.md). Give it only the affected candidates with their IDs, any proposed fixes, prior validation results and evidence, and the new evidence or conflicting reports. Use the [launch rules](launch.md) to pass the current brief and relevant guidance.
+- Use the resolver's full results for the affected IDs. Keep all other results and completed reproduction evidence. Do not rerun the original assignment.
