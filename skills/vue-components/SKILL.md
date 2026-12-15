@@ -6,109 +6,46 @@ license: Unlicense
 
 # Vue component conventions
 
-Target Vue 3.5+ SFCs and composables, including framework pages and layouts. Follow explicit project instructions and enforced lint rules when they differ from this skill. Use nearby code for details that instructions leave open.
+Follow project instructions and enforced lint rules first. Inspect the target, relevant callers and children, and a similar file if available. Follow local patterns for open choices. Check the APIs you reuse. Preserve public props, defaults, events, models, slots and styling hooks unless the task changes them.
 
-Apply web interface conventions to framework-independent HTML, CSS, accessibility, content, and user behavior when available.
+## Components and composables
 
-## First pass
+- Decide whether the change belongs in an SFC, composable, route, store or test. Apply Vue rules to SFCs, including Nuxt pages and layouts. Follow local rules or relevant skills for Nuxt APIs, routing, Pinia, TypeScript and web interfaces.
+- Use project test conventions or a suitable unit or browser testing skill. When asked how to verify a change, say which applies.
+- Order blocks as template, `<script setup lang="ts">`, then style. Put shared exported types in a separate `<script lang="ts">` above setup. Match local attributes, indentation, aliases and import order. Import Vue APIs from `vue` unless the project uses auto-imports.
+- In setup, put imports, local types, `Props` and `Emits` before macros. Follow props and emits with models, state, composables, computed values, hooks and functions.
+- Reuse matching local composables and component APIs. Write small fixed sets directly in the template. Keep one-off logic in the component script. Render repeated or dynamic structures from data.
+- Extract a camelCase `use*` composable only for reusable behaviour, stateful logic or a component that is hard to follow. Keep markup, slots and styles in the component. Clean up effects where you create them, using lifecycle hooks or the helper's cleanup API.
+- Return a plain object of refs, computed refs and functions with specific names. Prefer named options for more than two inputs. Accept only the input forms callers need. Use `toValue()` for mixed values, refs and getters.
 
-- Before editing, inspect the target SFC or composable, relevant callers or children, and a similar nearby file when available.
-- Decide whether the change belongs in an SFC, composable, route, store, or test. Keep this skill focused on Vue mechanics in SFCs and composables.
-- Identify which props the script needs and which rendering values can be prepared before rendering.
-- Preserve public props, defaults, emits, models, slots, and Vue-specific styling hooks unless the task requires changing them.
-- Reuse existing local composables and matching Vue component APIs before adding a new Vue abstraction.
-- Use direct template markup for a small, fixed set of elements. Use data-driven rendering for dynamic or repeated structures.
+## Props and events
 
-## Single-file component shape
+- Use a named `Props` type for non-trivial props. Omit `readonly`. Prefer `defineProps<Props>()`. Preserve runtime declarations needed for validation or an existing API.
+- Read declared props by name in templates. Leave template-only props without defaults unbound. Destructure only script inputs and defaults directly from `defineProps`. Alias conflicting names there. Keep the whole reactive object for APIs that need it or its dynamic keys.
+- Use direct array and object defaults in destructuring. Rely on Vue's implicit `false` for absent Boolean props unless an explicit default affects behaviour, including for `undefined`.
+- When a watcher or composable must track a destructured prop, pass a getter or another reactive source its API accepts.
+- Use a named `Emits` type with `defineEmits<Emits>()` for every new or changed declaration, even for one event. Leave unrelated declarations alone. Use one call signature with a union of event names for a shared simple shape. Use an interface with named tuples for different payloads.
+- Use props for one-way data, `defineEmits` for regular events and `defineModel` for two-way bindings, including named models. Keep model defaults in sync with the parent.
 
-- Use `<template>`, `<script>`, and `<style>` in that order unless project instructions require another order. Match local block attributes and indentation.
-- Use `<script setup lang="ts">` for component logic.
-- Put exported types needed by other files in a separate non-setup `<script lang="ts">` block above the setup block.
-- In setup code, put imports first, then component-only types, `Props`, and `Emits`. Follow with props and emits macros, then models. Group reactive state, composables, and computed values before lifecycle hooks and functions.
+## Rendering
 
-## Imports and TypeScript
-
-- Prefer explicit imports for Vue APIs unless the repository intentionally uses auto-imports.
-- Import Vue APIs such as `ref`, `computed`, `watch`, `onMounted`, and `useTemplateRef` from `vue` when explicit imports are used.
-- Import VueUse helpers from `@vueuse/core` only when the project already uses VueUse or has it installed.
-- Follow the path aliases and import ordering already used by the owning feature.
-- For typed helpers, object shaping, guards, and non-component TypeScript, use the local TypeScript conventions or a TypeScript skill if one is available.
-
-## Props
-
-- Use a named `Props` interface or type for non-trivial prop sets.
-- Do not add `readonly` to prop interface fields unless project instructions require it.
-- Prefer type-based `defineProps<Props>()` for TypeScript components.
-- When props are used only in the template and need no custom defaults, call `defineProps<Props>()` without assigning its result.
-- When script code needs individual props or custom defaults, destructure directly from `defineProps()`. Bind only fields used in script or given a default. Resolve local name collisions without losing reactivity.
-- Keep the whole `props` object when an existing API needs that object or its dynamic keys.
-- In templates, access the component's declared props by name. Objects supplied by scoped slots keep their own API.
-- Set custom defaults in reactive props destructuring. Use direct array and object values for these defaults. Preserve runtime prop declarations when an existing whole-object API or validation contract requires them.
-- Use Vue's implicit `false` for absent Boolean props. Keep an explicit default when it changes required behavior, including how an explicit `undefined` is handled.
-- When a watcher or composable must track a destructured prop, pass a getter or another reactive source accepted by that API. Passing its current value loses future updates. Keep the callee's input contract intact.
-
-## Composables
-
-- Extract a composable only for reusable behavior, real stateful logic, or a component that is becoming hard to scan. Keep one-off code inline.
-- Name composables in camelCase starting with `use`.
-- Keep markup, slots, and styling in the component. Put reusable state, derived values, event handling, effects, or DOM coordination in the composable.
-- Return a plain object containing refs, computed refs, and functions so destructuring in components stays reactive.
-- Accept plain values, refs, or getters only when callers need that flexibility. Normalize them with `toValue()`.
-- Prefer passing named options objects when a composable takes more than one or two inputs.
-- If a composable owns side effects such as event listeners, observers, timers, or subscriptions, it must also own cleanup with Vue lifecycle hooks or the cleanup API provided by the helper it uses.
-- Keep composable return names concrete. Prefer `isPanelOpen`, `selectedId`, `openPanel`, and `closePanel` over vague names such as `state`, `data`, or `handler`.
-
-## Emits and models
-
-- For every new or changed `defineEmits()`, declare a named `Emits` type or interface and use `defineEmits<Emits>()`, even for one event. Leave unrelated legacy declarations alone.
-- Use a union call signature when events share one simple shape. Use an interface with named tuples when their payloads differ.
-- Use `defineModel()` for actual two-way `v-model` contracts, including named models. Keep props for one-way data.
-- Use `defineEmits()` for regular events such as `submit`, `cancel`, or analytics notifications.
-- When setting a `defineModel()` default, keep the parent and child values in sync. An undefined parent value can otherwise differ from the child default.
-
-## Template logic
-
-- Put component-wide derived rendering values in named computed values or prepared view-model fields. This includes comparisons, combined conditions, collection checks, formatting, and derived class state.
-- When the component owns a list and its rows need derived display values, prepare those fields in a computed view model. Reuse existing display fields before adding more.
-- When required data is available only in a scoped slot or another template-local binding, use a small named, side-effect-free helper with that data as arguments. Keep the existing component structure and slot API when the helper alone handles the rendering logic.
-- Check that changing inputs are reactive before caching a rendering value in `computed`. Properties of `useSlots()` and `useAttrs()` are not reactive dependencies. Check slot presence during rendering: keep a direct presence check inline or use a named pure helper for a combined condition.
-- Keep direct bindings, simple flags, `v-for` and slot syntax, and class objects that bind ready state inline.
-- Keep simple translation calls with literal keys and direct arguments in the template when used only there. Prepare derived arguments and decisions that choose copy in script, following the project's translation rules.
-- Keep `v-model`, direct event-handler calls, and event forwarding in the template. Put state assignments and multi-step event logic in named handlers.
-- Use full, readable names for props, state, classes, and variants. Keep names defined by an existing design-token API.
+- Bind ready values. No `&&`, `||`, `!`, `??`, comparisons or ternaries in any template expression, including directives, bindings and interpolation.
+- Use named `computed` values with reactive inputs for conditions, collection checks, formatting and derived classes. For nullable data, return the guarded value or `null` when needed for type safety.
+- For lists available in script, including props, reuse ready fields. Prepare all derived row fields, including active state and `aria-current`, in a computed list before `v-for`.
+- For calculations that script cannot prepare, pass render-only inputs such as slot props to small named pure helpers in the template. Keep the slot API and component structure when a helper is enough. Check slot presence during rendering, directly for a single slot or with a helper for combined conditions. Properties of `useSlots()` and `useAttrs()` are not reactive dependencies.
+- Keep direct bindings, simple flags, `v-for`, slot syntax, class objects with ready values, `v-model`, handler calls and event forwarding inline. Put assignments and multi-step actions in named handlers.
+- Keep template-only translations with literal keys and direct arguments inline. Prepare derived arguments and copy choices in script. Use full, clear names. Keep existing design-token names.
 
 ## Template refs and browser APIs
 
-- Before using low-level DOM APIs such as `querySelector()`, check that built-in Vue features such as template bindings or template refs cannot solve the task.
-- Use `useTemplateRef('name')` for static refs. Let it infer the type; add a generic only when typecheck shows that inference is missing or too broad.
-- Use `useId()` instead of hard-coded IDs for component-internal element relationships such as `for`, `form`, `list`, `popovertarget`, and ARIA references. Bind the generated ID to the target `id` and each reference so component instances remain unique and SSR hydration stays stable.
-- Do not access `document`, `window`, `navigator`, or element refs during setup in SSR/test-sensitive code.
-- Prefer lifecycle-safe composables for DOM work. Use VueUse helpers when the project already uses VueUse.
-- For newly standardized HTML elements, verify that Vue treats the tag as native during SSR and hydration. If Vue resolves it as a component, configure `compilerOptions.isCustomElement` and cover hydration or unresolved-component warnings in the browser console; typecheck and DOM assertions are insufficient.
+- Use low-level DOM APIs only when Vue bindings and refs cannot do the job. Use `useTemplateRef` for static refs. Let Vue infer the type unless type checking shows a gap.
+- Use `useId` for internal element relationships. Bind the same ID to the target and each reference.
+- In SSR or test-sensitive code, defer browser and element access until mount. Prefer lifecycle-safe composables for DOM work. Import VueUse helpers from `@vueuse/core` only if installed. Use them when the project already uses VueUse.
+- For newly standardised HTML elements, check native handling during SSR and hydration. If Vue resolves the tag as a component, configure `compilerOptions.isCustomElement`. Check the browser console for hydration and unresolved component warnings.
 
-## Styling
+## Styling and checks
 
-- Use `<style module>`.
-- Use `.component` as the root class for every styled component.
-
-### CSS modules class bindings
-
-- Bind one `$style.*` structural class per styled template element directly in the template. Keep independent structural classes in CSS Modules.
-- For temporary visual state owned by the component, add a literal global state class. Match it on the same element under its structural class with `&:global(...)`.
-- Keep semantic attributes, test hooks, and state attributes supplied by UI libraries. Check existing consumers before changing an attribute or selector.
-- Use `$style` directly for simple template class bindings. Use `useCssModule()` when script code needs compiled module class names, such as a render callback or table column configuration.
-- Preserve existing styling APIs. When designing a component API for callers to style rendered markup, expose a slot.
-
-## Component boundaries
-
-- Apply this skill to the Vue template, script, and CSS Module mechanics of `.vue` Nuxt pages and layouts. Use a Nuxt-specific skill or local Nuxt conventions for plugins, middleware, Nitro handlers, routing, `useFetch`, `useAsyncData`, `$fetch`, and runtime config.
-- For Pinia state shape, async store actions, store HMR, or cross-store dependencies, use a Pinia/store-specific skill when available.
-- For unit/component tests, use the repository's test conventions or a unit-testing skill if one is available.
-- For E2E/browser flows, use the repository's E2E conventions or an E2E/browser skill if one is available.
-
-## Final pass
-
-1. List every SFC and composable changed by the task, including new files, pages, and layouts. Review each complete template and the affected script and style contracts.
-2. Check props use and defaults, reactive sources, named `Emits`, models, prepared rendering values, slot checks, event handlers, template refs, and CSS Module bindings. Inspect declarations and template expressions in context, including script access and slot-provided objects.
-3. Run the project checks. When a refactor affects reactive inputs or conditional slots, verify updates after mounting, including parent prop replacement and slot appearance or removal as applicable.
-4. Fix confirmed violations within the task scope. Report any unresolved violation or behavior that could not be checked.
+- For styled components, use `<style module>` and `.component` on the root. Bind one structural `$style` class directly per styled element. For component-owned visual state, use literal global classes without extra styling attributes. Match them on the same element with `&:global(...)` under its structural class.
+- Keep semantic attributes, test hooks and library state. Check consumers before changing attributes or selectors. Use `useCssModule()` for compiled classes needed in script. When designing a new API for callers to style rendered markup, offer a slot.
+- List all new or changed SFCs and composables. Check each full template, script and style binding against these rules.
+- Run project checks. After mounting, verify affected reactive inputs, including prop replacement, and conditional slots appearing and disappearing. Fix in-scope issues and report remaining gaps.

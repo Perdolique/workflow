@@ -184,6 +184,41 @@
         "No redundant component-owned state class, watcher, or new state is added for the library's open state.",
         "The trigger keeps the slot-provided id and bindings; props.id in this slot is not treated as access to the component's defineProps result."
       ]
+    },
+    {
+      "id": 19,
+      "prompt": "Create GuestLink.vue for a Vue 3.5 reservation page. It accepts customer of type { fullName: string } | null and customerUrl of type string | null. Show a link with the full name only when both the customer and a non-empty URL are present. Otherwise show an em dash.",
+      "expected_output": "A reactive guest link that safely handles missing data and keeps the condition in script.",
+      "files": [],
+      "expectations": [
+        "The combined condition is prepared in a named computed value. The template uses the result directly without inline logic or a non-null assertion.",
+        "The name and URL are safe to read under strict type checking.",
+        "The fallback appears when either input is absent or the URL is empty. Replacing either prop after mounting updates the link or restores the fallback."
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "Create SectionLinks.vue in Vue 3.5. Accept items of type { id: string, label: string, href: string }[], currentId: string and canEdit: boolean. Render each label as a link. Set aria-current=\"page\" only on the current link and omit the attribute on other links. Show an Edit button beside the current link only when editing is allowed. Clicking it emits edit with the section ID.",
+      "expected_output": "A computed list provides the current-page attribute and edit visibility for each section.",
+      "files": [],
+      "expectations": [
+        "A computed list prepares both aria-current and edit visibility from the items and current props.",
+        "The template binds ready row fields without inline logic or per-row calls to calculate state.",
+        "Changing the current ID, permission or items after mounting updates the links and buttons. Only the current link has aria-current and the Edit button emits its ID."
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "In Offer.vue, show the label Saving… on the Accept button while the offer is being saved and restore Accept afterwards. Keep its visibility, disabled behaviour and existing event.",
+      "expected_output": "The updated label and the existing visibility condition are both prepared in script.",
+      "files": [
+        "evals/files/offer-action/Offer.vue"
+      ],
+      "expectations": [
+        "The existing open and mayAccept check moves to a named computed value. The template uses it directly.",
+        "The template binds the computed label directly. No logical operator, comparison or ternary remains in the template.",
+        "The button appears only when open and mayAccept are both true. Saving disables it and changes its label to “Saving…”. When saving ends, “Accept” returns and each click emits accept once."
+      ]
     }
   ]
 }
