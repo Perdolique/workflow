@@ -2,6 +2,8 @@
 
 Use the smallest check that can change the decision. For a plan, describe the check. For a review, assess the available evidence and state what remains uncertain. Stay within the permitted checks and edits.
 
+For browser test performance, including CI reviews, use the performance guide in `playwright-e2e-testing` if available. Skip it when the suite uses another test runner.
+
 ## Set up the comparison
 
 1. Identify the operation, input sizes and frequency that matter. Choose a success measure and the limits the result must meet. Preserve required behaviour, including order, precision and failures.
