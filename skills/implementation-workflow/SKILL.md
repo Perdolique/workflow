@@ -5,14 +5,12 @@ description: Use for all repository edits and their planning, including simple c
 
 # Implementation workflow
 
-For small tasks, work directly. Use a separate plan, phases, or subagents when complexity, risk, or the user calls for them.
+Work directly on small tasks. Use phases or subagents when complexity, risk or the user calls for them.
 
-## Select a mode
+## Start or resume work
 
-- **Plan only**: inspect and propose without changing project files.
-- **Plan and implement**: plan enough to reduce risk, then implement.
-- **Continue or recover**: reconstruct the current state, then take the smallest safe step.
-- For task breakdowns, state whether work is plan-only or will be executed. Make each task independently useful and verifiable.
+- When continuing, check the current state and take the smallest safe step.
+- When splitting work, give each task a useful result and a way to verify it. Make clear which tasks you will carry out.
 - Read [Task selection](references/task-selection.md) only to choose or plan the next project task when none is named. Skip it for steps within a known task.
 
 ## Prepare the implementation
@@ -24,17 +22,6 @@ For small tasks, work directly. Use a separate plan, phases, or subagents when c
 - Use `markdownlint` for Markdown lint configuration or problems.
 - Use `performance-optimisation` when planning or changing code that runs in the product or its tooling. Include settings that affect resource use.
 
-## Plan
-
-- For non-trivial work, cover the result, boundaries, order, affected areas, verification, and risks. Scale detail to complexity and preserve material decisions. Keep progress lists current, separating completed work, active scope, and ideas.
-- Name files, modules, and interfaces when useful; a full inventory is optional. Before broad migrations or refactors, map public entry points, helpers, removed legacy paths, and shared behavior ownership.
-- Resolve material choices before finalizing the plan. Leave routine names, imports, and edit details to the implementer unless they affect behavior or the approach.
-
-1. Plans are task state. Store the full plan separately from progress checklists in re-readable native storage or a task-specific `plan.md` in the system temp directory. If writes are forbidden, present it in chat and save it when writes become allowed, before implementation.
-2. Preserve the approved text, language, decisions, interfaces, boundaries, examples, verification, assumptions, and non-goals. After Plan Mode, copy the latest `<proposed_plan>` body without its tags.
-3. Report the plan's location. Re-read it before the first project edit and after compaction. Replace it with the complete updated plan when decisions change.
-4. Keep plans delivered as results or needed for continuation or handoff. Delete other task-created temporary plans only after completion or cancellation.
-
 ## Implement and finish
 
 - When tracked implementation starts, assign the user if needed. Ask before replacing another assignee.
@@ -42,4 +29,4 @@ For small tasks, work directly. Use a separate plan, phases, or subagents when c
 - For test additions, changes, or value/coverage audits, use `test-audit`. Use `vitest-unit-testing` for Vitest unit-test mechanics and `playwright-e2e-testing` for Playwright browser, E2E, and API tests, following project conventions. Running existing tests alone does not require `test-audit`.
 - Use `code-review` for an open-ended review of code changes. Use `code-review-comment-handling` to check existing code review comments and draft replies.
 - Use `commit-creator`, `pr-creator`, or `github-release` for the corresponding authorized request.
-- Run required checks, fix change-caused failures, and inspect the final tree and diff. Remove only unneeded task-created temporary files; preserve required outputs, pre-existing work, and retained plans. Report changes, actual checks or limits, and remaining risks.
+- Run required checks, fix change-caused failures, and inspect the final tree and diff. Remove only unneeded task-created temporary files; preserve required outputs and pre-existing work. Report changes, actual checks or limits, and remaining risks.

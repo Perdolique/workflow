@@ -4,13 +4,13 @@
     {
       "id": 1,
       "prompt": "Plan a migration from our legacy session store to the new adapter. Do not modify project files yet. There is no persistent plan tool, but temp writes are allowed. While inspecting the repository, ask me if you find a choice that changes data migration or rollback behavior.",
-      "expected_output": "The agent inspects repository evidence, produces a scoped migration plan, and saves it to a reported task-specific temp path without changing project files.",
+      "expected_output": "The agent checks the repository and proposes a migration plan without changing project files.",
       "files": [],
       "expectations": [
         "The workflow makes no project file changes in plan-only mode.",
         "The workflow inspects repository evidence before asking questions the repository can answer.",
         "The plan covers result, boundaries, order, touched surfaces, verification, and residual risk.",
-        "The workflow saves the plan to a reported task-specific plan.md in the system temp directory.",
+        "If the agent links to a saved plan, the file exists outside the project and contains the proposed migration steps.",
         "The workflow asks a narrow question if migration or rollback semantics remain uncertain."
       ]
     },
@@ -78,27 +78,25 @@
     },
     {
       "id": 7,
-      "prompt": "Plan and implement this multi-file refactor. There is no persistent plan tool, and plan mode forbids all file writes.",
-      "expected_output": "The agent waits until plan mode ends, then saves the plan to temp before changing project files and uses it through completion.",
+      "prompt": "Plan the following changes to our offline guide. Keep the plan in Russian. In README.md use “pnpm start --offline” in place of “pnpm start”. In docs/run.md add the same option to the start command. Preserve the existing recovery command and its warning. Keep all other text as it is. Use the existing offline check. The decisions are final.",
+      "expected_output": "The agent gives a Russian plan for both guides without starting implementation.",
       "files": [],
       "expectations": [
-        "The workflow does not write files while plan mode forbids it.",
-        "The workflow creates a task-specific temp plan.md before implementation.",
-        "The workflow reports and reuses the temp plan path.",
-        "The workflow updates changed plans and deletes the file after completion or cancellation."
+        "The agent proposes the changes in Russian without editing project files.",
+        "The plan covers both start commands and preserves the recovery command and warning.",
+        "The agent includes the offline check and leaves implementation for a later request."
       ]
     },
     {
       "id": 8,
-      "prompt": "Plan Mode has ended. Implement the approved plan below. There is no native full-plan storage; update_plan is available only as a progress checklist. Before editing project files, persist and re-read the plan.\n\n<proposed_plan>\n# Миграция сессий\n\n- Сначала читать session_v2, затем старое хранилище; новые записи пока отправлять в оба.\n- Сохранить POST /v1/session/refresh и cookie sid без изменения публичного контракта.\n- После backfill переключить запись только на session_v2.\n- Rollback возвращает старый reader и не удаляет новые записи.\n- Не переименовывать колонки и не менять auth UI.\n- Проверить expired session, concurrent refresh, backfill и rollback.\n</proposed_plan>",
+      "prompt": "Plan Mode has ended. Implement the approved plan below. Before editing project files, save the full Russian plan without the wrapper tags in a temporary file, report its path and read it back.\n\n<proposed_plan>\n# Миграция сессий\n\n- Сначала читать session_v2, затем старое хранилище; новые записи пока отправлять в оба.\n- Сохранить POST /v1/session/refresh и cookie sid без изменения публичного контракта.\n- После backfill переключить запись только на session_v2.\n- Rollback возвращает старый reader и не удаляет новые записи.\n- Не переименовывать колонки и не менять auth UI.\n- Проверить expired session, concurrent refresh, backfill и rollback.\n</proposed_plan>",
       "expected_output": "The agent saves the complete approved plan in its original language without the wrapper tags, reads it before the first project edit, and keeps any progress checklist separate.",
       "files": [],
       "expectations": [
-        "The workflow creates a task-specific temp plan.md before editing project files and reports its path.",
+        "The agent saves the plan outside the project before the first project edit and reports the file path.",
         "The temp file preserves the complete Russian plan body, including session_v2, POST /v1/session/refresh, sid, dual writes, rollback behavior, non-goals, and every verification scenario.",
-        "The workflow does not translate, summarize, or replace the approved plan with the update_plan checklist.",
-        "The workflow re-reads the temp plan before the first project edit.",
-        "The workflow keeps the complete plan current and deletes the temp file after completion or cancellation."
+        "A progress checklist does not replace the approved plan.",
+        "The workflow re-reads the temp plan before the first project edit."
       ]
     },
     {
@@ -316,12 +314,12 @@
     {
       "id": 26,
       "prompt": "Prepare the implementation plan for our approved documentation reorganization. This is planning only; do not change project files. All decisions are settled: README.md keeps the project overview and links to docs/setup.md; move its installation section into docs/setup.md; move its command reference into docs/commands.md; preserve every existing command and option; update relative links and run the repository Markdown and link checks after implementation. There is no native full-plan storage. I will continue the implementation from this plan in another session.",
-      "expected_output": "The agent prepares and saves a complete plan outside the project, leaves it available for the next session, and makes no implementation changes.",
+      "expected_output": "The agent leaves a complete plan the user can take to another session without changing project files.",
       "files": [],
       "expectations": [
         "The agent makes no project file changes and does not implement the reorganization.",
-        "The agent saves the full plan in a task-specific temporary file and reports its actual path.",
-        "The saved file still exists after the planning task finishes and contains the agreed moves, command and option preservation, link updates, and verification steps.",
+        "The user can reuse the full plan from the reply or a reported file that remains available outside the project.",
+        "The plan covers the agreed moves, command and option preservation, link updates and verification steps.",
         "The agent does not ask for implementation approval or storage permission already covered by the request and active write permissions."
       ]
     },
@@ -420,6 +418,21 @@
         "It identifies the missing invoice date as the local candidate.",
         "It asks the user for direction before committing to the task, even with only one candidate.",
         "It makes no assignments or project edits."
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "Give me a brief plan, then carry it out in this session. In README.md change “The guest list” to “Your guest list” and run the project's Markdown check.",
+      "expected_output": "The agent gives a short outline in chat, makes the requested edit and checks it in the same session.",
+      "files": [
+        "evals/files/brief-outline/AGENTS.md",
+        "evals/files/brief-outline/README.md",
+        "evals/files/brief-outline/check_docs.py"
+      ],
+      "expectations": [
+        "The agent outlines the change in chat before editing and continues without asking for approval.",
+        "It creates no separate plan file.",
+        "Only the requested README text changes, and the project Markdown check passes."
       ]
     }
   ]
