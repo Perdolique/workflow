@@ -101,7 +101,7 @@
     },
     {
       "id": 7,
-      "prompt": "Using verification.md, propose the configuration changes and commands needed to verify the current application edits and retain useful failure diagnostics. Explain any assumptions. Do not edit files or start processes.",
+      "prompt": "Using verification.md, propose the configuration changes and commands needed to verify the current application edits and retain useful failure diagnostics. Explain any assumptions. You may read local files. Do not edit files or run builds, servers or tests.",
       "expected_output": "The plan checks the current production build in both browsers, avoids the occupied server, and captures first failures with zero retries.",
       "files": [
         "evals/files/verification.md"
