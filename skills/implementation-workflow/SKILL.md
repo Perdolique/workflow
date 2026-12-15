@@ -26,7 +26,7 @@ Work directly on small tasks. Use phases or subagents when complexity, risk or t
 
 - When tracked implementation starts, assign the user if needed. Ask before replacing another assignee.
 - Work in the smallest useful slices and verify after risky changes.
-- For test additions, changes, or value/coverage audits, use `test-audit`. Use `vitest-unit-testing` for Vitest unit-test mechanics and `playwright-e2e-testing` for Playwright browser, E2E, and API tests, following project conventions. Running existing tests alone does not require `test-audit`.
+- Use `test-audit` to write or edit tests or audit their value or coverage. Use `vitest-unit-testing` for Vitest unit-test mechanics and `playwright-e2e-testing` for Playwright browser, E2E, and API tests, following project conventions. Skip `test-audit` when only listing checks or running existing tests.
 - Use `code-review` for an open-ended review of code changes. Use `code-review-comment-handling` to check existing code review comments and draft replies.
 - Use `commit-creator`, `pr-creator`, or `github-release` for the corresponding authorized request.
 - Run required checks, fix change-caused failures, and inspect the final tree and diff. Remove only unneeded task-created temporary files; preserve required outputs and pre-existing work. Report changes, actual checks or limits, and remaining risks.
