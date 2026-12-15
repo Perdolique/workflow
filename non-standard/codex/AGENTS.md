@@ -25,6 +25,8 @@
 
 ## Research
 
+- Start with neutral queries that leave out guessed values and expected conclusions. Use separate searches to test hypotheses.
+- Before collecting data for estimates or comparisons, decide what to include and why. Check coverage and bias, report gaps that affect the result and give estimates only when the data supports them.
 - Search the web when current or external evidence helps. For research, compare results from all available providers, including built-in search. Respect limits. Retry temporary search or read failures once after the stated wait if it is at most 5 seconds, or after 2 seconds if unspecified. Report longer waits, failed retries and skipped providers.
 - Do deep research when requested. A request to assess suitability or compare alternatives for a material choice below also triggers it, even for agreed or implemented choices. Apply the same rules in planning.
 - For choices you find, first check local context and, where useful, focused docs or a small experiment. Only start deep research for a remaining material choice below if outside evidence could change the decision.
