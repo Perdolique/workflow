@@ -294,10 +294,14 @@ test('starts all five sources together and reports in order while Hono is still 
   assert.match(result.stdout, /Installed +alpha.*Installed +playwright-cli.*Installed +wrangler.*Installed +figma-use.*Installed +hono/s)
   assert.match(result.log, /installer stderr perdolique\/workflow.*Playwright skill.*installer stderr microsoft\/playwright-cli/s)
 
+  f.state.updateOutput = 'Found 2 global update(s)\n✓ Updated alpha\n✓ Updated hono'
+
+  await f.save()
+
   const rerun = await f.run()
 
   success(rerun)
-  assert.match(rerun.stdout, /Unchanged +alpha.*Unchanged +hono/s)
+  assert.match(rerun.stdout, /Updated +alpha.*Updated +hono/s)
 })
 
 test('shows discovery results while the installed list is still pending', async t => {
@@ -432,7 +436,7 @@ test('marks only skills reported as deleted upstream as unverified', async t => 
   const result = await f.run()
 
   success(result)
-  assert.match(result.stdout, /Unchanged +alpha\n  Unverified +beta\n/)
+  assert.match(result.stdout, /Workflow skills\n  Unverified +beta\n/)
 })
 
 test('rejects conflicting global skill names before any source writes files', async t => {
@@ -490,8 +494,7 @@ test('first run installs; rerun delegates scoped updates and preserves config', 
   const second = await f.run()
 
   success(second)
-  assert.match(second.stdout, /Unchanged +hono\n/)
-  assert.doesNotMatch(second.stdout, /Installed|Updated|unrelated/)
+  assert.doesNotMatch(second.stdout, /Installed|Updated|Unchanged|Workflow skills|Hono skill|unrelated/)
   assert.ok(!second.calls.some(call => call[2] === 'add' || call[1] === 'install'))
 
   const updates = second.calls.filter(call => call[2] === 'update')
@@ -553,7 +556,7 @@ test('reports individual results for a mixed batch and flags failed checks even 
   const mixed = await f.run()
 
   success(mixed)
-  assert.match(mixed.stdout, /Installed +gamma\n  Unchanged +alpha\n  Updated +beta\n/)
+  assert.match(mixed.stdout, /Installed +gamma\n  Updated +beta\n/)
   assert.doesNotMatch(mixed.stdout, /\x1b|Updated +alpha/)
   assert.match(mixed.log, /^  Updated +beta$/m)
 
@@ -639,6 +642,10 @@ test('paces each repository independently in the normal terminal view and keeps 
   assert.doesNotMatch(verbose.stdout, /Waited|\x1b\[0?J|\x1b\[\?25|skills processed/)
   assert.match(verbose.stderr, /installer stderr/)
 
+  f.state.skills = []
+
+  await f.save()
+
   f.env.TEST_PARALLEL_ROWS = '1'
 
   const tty = await f.run()
@@ -648,18 +655,29 @@ test('paces each repository independently in the normal terminal view and keeps 
   const rows = stripVTControlCharacters(tty.stdout)
   const firstRows = rows.split('Waited')[0]
 
-  assert.match(firstRows, /Unchanged +alpha\n/)
-  assert.match(firstRows, /Unchanged +basin\n/)
-  assert.match(firstRows, /Unchanged +figma-use\n/)
-  assert.doesNotMatch(firstRows, /Unchanged +(beta|cf-cli|figma-generate-library)/)
-  assert.match(rows, /Waited 150 ms\n.*?Unchanged +beta\n/s)
+  assert.match(firstRows, /Installed +alpha\n/)
+  assert.match(firstRows, /Installed +basin\n/)
+  assert.match(firstRows, /Installed +figma-use\n/)
+  assert.doesNotMatch(firstRows, /Installed +(beta|cf-cli|figma-generate-library)/)
+  assert.match(rows, /Waited 150 ms\n.*?Installed +beta\n/s)
 
   const waits = rows.match(/Waited 150 ms/g)
 
   assert.equal(waits?.length, 13)
   assert.match(tty.stdout, /\x1b\[\?25l.*0\/18.*18\/18.*\x1b\[\?25h/s)
-  assert.match(rows, /18 skills processed in .*18 unchanged.*Playwright CLI/s)
+  assert.match(rows, /18 skills processed in .*18 installed.*Playwright CLI/s)
   assert.match(rows, /[\u2800-\u28ff] Playwright CLI.*✓ Playwright CLI.*[\u2800-\u28ff] Chromium.*✓ Chromium/s)
+
+  delete f.env.TEST_PARALLEL_ROWS
+
+  const rerun = await f.run()
+
+  success(rerun)
+
+  const output = stripVTControlCharacters(rerun.stdout)
+
+  assert.match(output, /18\/18.*18 skills processed in /s)
+  assert.doesNotMatch(output, /unchanged|Waited|✓ Workflow|✓ Hono/i)
 
   const help = await f.run(['--help'])
 

@@ -262,17 +262,17 @@ function collectUpdates(names: string[], result: CommandResult, rows: Map<string
 
   const summary = updated.size ? `Found ${updated.size} global update(s)` : '✓ All global skills are up to date'
   const verified = !result.error && text.includes(summary) && !/Failed to check|cannot be checked automatically/.test(text)
+  let unchanged = 0
 
   for (const name of names) {
     if (updated.has(name)) rows.set(name, 'Updated')
     else if (failed.has(name)) rows.set(name, 'Failed')
     else if (deleted.has(name)) rows.set(name, 'Unverified')
-    else if (!result.error) {
-      const status = verified ? 'Unchanged' : 'Unverified'
-
-      rows.set(name, status)
-    }
+    else if (verified) unchanged++
+    else if (!result.error) rows.set(name, 'Unverified')
   }
+
+  return unchanged
 }
 
 async function syncSkills(source: SkillSource, names: string[], installed: InstalledSkill[], progress?: SkillProgress) {
@@ -304,8 +304,9 @@ async function syncSkills(source: SkillSource, names: string[], installed: Insta
 
       const args = ['skills', 'update', '--global', ...existing, '--yes']
       const result = await runCommand('vpx', args, write)
+      const unchanged = collectUpdates(existing, result, rows)
 
-      collectUpdates(existing, result, rows)
+      if (progress) progress.reported += unchanged
 
       if (result.error) throw result.error
 
@@ -427,7 +428,6 @@ async function syncSources(installed: InstalledSkill[], workflow: string[]) {
   const counts = {
     Installed: 0,
     Updated: 0,
-    Unchanged: 0,
     Unverified: 0,
     Failed: 0
   }
@@ -437,8 +437,9 @@ async function syncSources(installed: InstalledSkill[], workflow: string[]) {
   async function report(result: Awaited<ReturnType<typeof syncSkills>>) {
     // Keep each log section and any failure diagnostics together.
     const prefix = startStep(result.source.label)
+    const showSource = verbose || result.rows.size > 0 || 'error' in result
 
-    if (!progress) process.stdout.write(`${prefix}\n`)
+    if (!progress && showSource) process.stdout.write(`${prefix}\n`)
 
     for (const chunk of result.chunks) writeOutput(chunk)
 

@@ -5,7 +5,6 @@ import { LiveProgress } from './setup-progress.ts'
 const skillColours = {
   Installed: 'green',
   Updated: 'cyan',
-  Unchanged: 'gray',
   Unverified: 'yellow',
   Failed: 'red'
 } as const
@@ -71,6 +70,8 @@ export class SkillProgress extends LiveProgress {
     // Move the full group into terminal history once its last row is ready.
     this.active.delete(title)
     this.clear()
+
+    if (!shown.length) return
 
     const lines = shown.map(row => formatRow(row))
 
