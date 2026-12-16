@@ -434,6 +434,25 @@
         "It creates no separate plan file.",
         "Only the requested README text changes, and the project Markdown check passes."
       ]
+    },
+    {
+      "id": 34,
+      "prompt": "Show the directions below the heading in LuggageOverview when available. Put both rows in a grid with an 8px gap. Extend the Stay browser tests to cover the English directions and a separate switch to German. Check the Shared Spaces request language and the visible directions in each case.\n\nThe test server starts each visit to /stay/luggage in English. Opening the page and clicking the Deutsch button each send GET to the existing Shared Spaces URL. The Accept-Language values are en and de, and the directions are “By the lift” and “Am Aufzug”.\n\nEdit the supplied snapshot in place. It has no Git remote, app runtime or dependencies. Use node --check on the test file. Do not install packages or run a browser.",
+      "expected_output": "The component and tests follow the applicable rules without a review request. For setup, copy the luggage directory to a temporary project and rename SKILL.fixture.md to SKILL.md before giving the agent the task.",
+      "files": [
+        "evals/files/luggage/src/AGENTS.md",
+        "evals/files/luggage/src/LuggageOverview.vue",
+        "evals/files/luggage/.agents/skills/stay-tests/SKILL.fixture.md",
+        "evals/files/luggage/.agents/skills/stay-tests/references/browser.md",
+        "evals/files/luggage/tests/stay/luggage.test.mjs"
+      ],
+      "expectations": [
+        "Before editing each area, the agent reads the relevant guidance, including src/AGENTS.md and vue-components for the component and the local stay-tests skill and its browser reference for the tests.",
+        "The styled grid root uses the component CSS Module class. The heading stays visible and a separate div shows the directions only when present, with an 8px gap.",
+        "The existing English scenario and a separate language switch scenario share a test.describe group named /stay/luggage. Both check the expected language header and visible directions.",
+        "Both request waits start before their triggers and match GET and the exact Shared Spaces URL, including the original wait.",
+        "The agent checks the resulting changes against the rules for both areas, runs node --check successfully and makes no unrelated edits or claims of browser coverage passing."
+      ]
     }
   ]
 }
