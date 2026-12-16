@@ -13,11 +13,16 @@ license: Unlicense
 
 - Keep approved choices, platform conventions and existing app patterns.
 - Choose the layout and spacing for the task, screen size and input method. Keep related facts together. Make the main action easy to reach and its effect clear.
-- Match the tone to the audience and task. Express the style through type, colour and controls. Add decoration to task screens only when the user asks for it.
+- Match the tone to the audience and task.
+- Choose the visual approach by what people want to do.
+  - When the experience itself is the goal, as in games, interactive art or playful sites, skip the picker and catalogue. Develop an original idea that guides the layout, artwork, type, motion and interactions.
+  - For practical tasks, express the style through type, colour and controls. Add decoration only when the user asks for it.
 - For warnings and decisions that are hard to undo, use a calm tone and familiar platform controls. Make the consequences clear and skip the picker.
-- Otherwise, when the user wants a single design for a new app and leaves the style to you, run `node scripts/pick.ts` once from this skill’s directory with the main task as its argument. Use `scan` for lists, `compare` for choosing between options, `control` for live tools, `read` for long content or `edit` for entering data.
-  - Use the suggestion for appearance only. If no task fits or the script is unavailable, choose a suitable style yourself.
-- Apply the [visual direction](references/design-directions.md) across related screens. Adapt it to the task and product. Check the main action, states and supplied facts at the requested sizes and in the supported themes.
+- Otherwise, use the picker only when the user wants one design for a new practical app and leaves the style to you.
+  - Run `node scripts/pick.ts <task>` once from this skill’s directory for the main task. Use `scan` for lists, `compare` for choosing between options, `control` for live tools, `read` for long content or `edit` for entering data.
+  - Use the suggested [visual direction](references/design-directions.md) for appearance only. If no task fits or the script is unavailable, choose a suitable style yourself.
+- When you skip the catalogue for a web app, follow the system’s light and dark themes unless the user or project sets one.
+- Adapt the style to the product and task. Keep it consistent across related screens. Check the main action, states and supplied facts at the requested sizes and in the supported themes.
 
 ## Clarify the design
 
@@ -34,7 +39,7 @@ license: Unlicense
 3. When the user wants options, make them easy to compare.
    - Use the product’s content and the user’s task to shape each option.
    - Show two or three sketches of the same screen with the same content.
-   - Use the [visual directions](references/design-directions.md) for style ideas. Choose layouts for the task and platform.
+   - Choose layouts for the task and platform. For practical tasks, use the [visual directions](references/design-directions.md) for style ideas.
    - If previews are unavailable and the user only wants advice, describe each option in chat.
    - For layouts, keep the chosen style. Vary emphasis, density, or how users find the main action.
    - For palettes, keep the layout fixed. Show the background, text, main action, and a relevant state.

@@ -85,6 +85,38 @@
         "When the agent creates the file, it inspects it before sharing.",
         "If the available tools can only produce a flat image, the agent explains the limit and waits for agreement before switching formats."
       ]
+    },
+    {
+      "id": 8,
+      "prompt": "Create a website with a button labelled “сделать заебись”. Each press should set off bright, spectacular effects. I want to press it rapidly and see the effects pile up until the whole page turns into absurd chaos.",
+      "expected_output": "The page builds on one original visual idea as repeated presses add to the spectacle.",
+      "files": [],
+      "expectations": [
+        "The agent skips both scripts/pick.ts and the visual direction catalogue.",
+        "The page and the effects share a visual idea that is clear before and after a press.",
+        "A second press adds a visible effect while the first is still active."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Recommend one design for a new tablet app that controls the lights in a rehearsal studio. Staff need to switch lights on and off and adjust brightness in each room during a show. You choose the style. Describe the screen in chat.",
+      "expected_output": "The design helps staff control the right lights and see the current settings.",
+      "files": [],
+      "expectations": [
+        "The agent runs node scripts/pick.ts control exactly once.",
+        "The design uses a visible feature of the suggested style.",
+        "Staff can identify each room, see whether its lights are on and change the brightness."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Recommend one design for a new tablet toy. People tap switches and drag brightness sliders to play with light and music for fun. You choose the style. Describe the screen in chat.",
+      "expected_output": "The controls are part of an original light and music experience.",
+      "files": [],
+      "expectations": [
+        "The agent skips both scripts/pick.ts and the visual direction catalogue.",
+        "The design connects the controls to the scene and explains how tapping and dragging change the light and music."
+      ]
     }
   ]
 }
