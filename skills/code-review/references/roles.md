@@ -1,5 +1,6 @@
 # Review roles
 
+- [Architecture and design](role-architecture-and-design.md) for changes to responsibilities, dependencies or how parts work together
 - [Behavioral and contract](role-behavioral-and-contract.md)
 - [Data and concurrency](role-data-and-concurrency.md)
 - [Security and vulnerability](role-security-and-vulnerability.md)

@@ -6,7 +6,7 @@ Make the [plan](planning.md) yourself using the [role index](roles.md) and [mode
 
 ## Step 2: Run the review
 
-- If a review channel is available, post the feature brief once. Keep candidates and verdicts separate from the brief.
+- If a review channel is available, post the review brief once. Keep candidates and verdicts separate from the brief.
 - Use the [launch rules](launch.md) to start one [specialist](specialist.md) per assignment. Run independent assignments in parallel within the user's limits. Pass the brief, relevant context, routing and assigned checklist paths from the [role index](roles.md).
 - Collect the scope, open items and candidates from all specialists. If any candidates lack a validation decision, use the [launch rules](launch.md) for one fresh [validator](validation.md). Send only those candidates, including duplicates, with each ID, location, claim, evidence, proposed fixes and prior results.
 - When authoritative information changes the brief, post the full update if a channel is available. Send the new ID or full brief to affected active agents and later agents.
@@ -19,7 +19,7 @@ Use only current reports and decisions. Check for one decision per candidate ID.
 ### Report format
 
 - Give each confirmed ID one final comment or explicitly list it as a source of a comment on the same root cause. Priority controls order and labels. Account for every confirmed ID, including low-priority findings.
-- Include a proposed fix in a final comment only when the current validation supports it.
+- Include only fixes supported by the current validation. For design changes, explain what the fix improves and what it costs.
 - Report the number of confirmed findings, final comments, duplicate merges, and omitted findings. Count each extra confirmed ID folded into a shared comment as one merge. The omitted count must be zero.
 - Report the target, checked scope, actual reviewers and validators, and any changes to the default model or effort with reasons. Summarize the findings and include each final comment.
 - Follow [Review results](results.md) for scope, findings and open items. Verify and deduplicate `Human review` items, or use `None.` when there are none.

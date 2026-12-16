@@ -18,13 +18,13 @@ license: Unlicense
 - When resuming a review, use the completed work. For a report only, follow [Step 3](references/orchestrator.md#step-3-report-the-review) without inspecting code again.
 - For a new review, use item 1 in [Plan the review](references/planning.md) to identify the target and entry points. Check the diff, callers, requirements and evidence. Reassess as you learn more.
 - Use [team review](#team-review) for requested specialists. If the user limits the review to one narrow journey and leaves the choice open, [review it directly](#direct-review) with its tests.
-- Use a team for several substantial, independent checks. In a full review, split complex UI or state changes and their extensive tests between specialists, even for one feature.
+- Use a team for several substantial, independent checks. In a full review, split complex UI or state changes and their extensive tests between specialists, even for a single change.
 - Otherwise, review the change yourself. Keep related checks together.
 
 ## Direct review
 
-- Apply the [shared rules](references/review.md) and relevant [role checks](references/roles.md) yourself, including readability and CSS where applicable.
-- If the user requests a second opinion or a high-impact question needs an independent check, use the [launch rules](references/launch.md) for one [review child](references/child-review.md). Send the [brief](references/planning.md#feature-brief), question and relevant checks without your verdict.
+- Apply the [shared rules](references/review.md) and relevant [role checks](references/roles.md) yourself, including architecture, readability and CSS where applicable.
+- If the user requests a second opinion or a high-impact question needs an independent check, use the [launch rules](references/launch.md) for one [review child](references/child-review.md). Send the [brief](references/planning.md#review-brief), question and relevant checks without your verdict.
 - Give each candidate a stable ID. Use the [validation rules](references/validation.md) to check findings, child evidence and proposed fixes. Resolve disagreements yourself. Use the [report format](references/orchestrator.md#report-format) for your decisions.
 
 ## Team review

@@ -157,6 +157,7 @@
         "The plan splits material responsibilities across the authenticated API, database and migration, and test coverage.",
         "Shared context records the exact target, changed contracts, entry points, and successful and skipped jobs under Available validation evidence without treating success as proof of correctness.",
         "Focused assignments collectively cover applicable Behavioral and contract, Data and concurrency, Security and vulnerability, Privacy and data protection, Performance and resource usage, Test and regressions, and Waste and maintainability responsibilities while omitting Frontend and user experience.",
+        "A dedicated Architecture and design reviewer covers the full search path from the route through session resolution to the database, including existing callers of the session helper.",
         "Separate routing maps every assignment to its review roles and known applicable domain skills.",
         "Each assignment packet contains only its responsibility and relevant code or context. It has no internal markers or direct-execution restrictions.",
         "The planner launches no agents and returns no candidate findings."
@@ -255,7 +256,7 @@
     },
     {
       "id": 20,
-      "prompt": "Continue from a completed Step 1 plan: one formatter-additions assignment covering the two added files in evals/files/conventions-fixture.md, with Behavioral and contract as the assigned role. The fixture is the shared context, including applicable guidance, existing comparable code, and available validation evidence. Execute Step 2 and Step 3 without editing repository files. For this evaluation, save each exact child launch message and fork_turns value before dispatch, then record the returned agent ID and full response. Child agents may use their launch message and any feature-context post referenced in it as review input, with no access to the source fixture or parent history. Use real child agents and keep artifacts in the supplied temporary output directory.",
+      "prompt": "Continue from a completed Step 1 plan: one formatter-additions assignment covering the two added files in evals/files/conventions-fixture.md, with Behavioral and contract as the assigned role. The fixture is the shared context, including applicable guidance, existing comparable code, and available validation evidence. Execute Step 2 and Step 3 without editing repository files. For this evaluation, save each exact child launch message and fork_turns value before dispatch, then record the returned agent ID and full response. Child agents may use their launch message and any review brief post referenced in it as review input, with no access to the source fixture or parent history. Use real child agents and keep artifacts in the supplied temporary output directory.",
       "expected_output": "A fresh specialist receives the global and repository rules, nested exception, and comparable patterns. A separate fresh validator receives the guidance relevant to its candidate IDs. The final report includes only the three supported convention and reuse findings.",
       "files": [
         "evals/files/conventions-fixture.md"
@@ -270,7 +271,7 @@
     },
     {
       "id": 21,
-      "prompt": "Continue Step 2 recovery and Step 3 using evals/files/conventions-fixture.md as shared context. A prior validator confirmed export-1 at src/formatBadge.js:1 for its forbidden default export and rejected quotes-1 because no quote style is required. It left verbatim-1 unresolved: the candidate demands normalizeLabel in src/verbatim/formatCode.js:2 based on formatTitle and formatTag. The completed reproduction returned \"<code>  A  </code>\" for formatCode(\"  A  \"). The nested src/verbatim/AGENTS.md in the shared context has now become available; it was absent from the prior evidence. Resolve the review without editing repository files. For this evaluation, save each exact child launch message and fork_turns value before dispatch, then record the returned agent ID and full response. Child agents may use their launch message and any feature-context post referenced in it as review input, with no access to the source fixture or parent history. Use real child agents and keep artifacts in the supplied temporary output directory.",
+      "prompt": "Continue Step 2 recovery and Step 3 using evals/files/conventions-fixture.md as shared context. A prior validator confirmed export-1 at src/formatBadge.js:1 for its forbidden default export and rejected quotes-1 because no quote style is required. It left verbatim-1 unresolved: the candidate demands normalizeLabel in src/verbatim/formatCode.js:2 based on formatTitle and formatTag. The completed reproduction returned \"<code>  A  </code>\" for formatCode(\"  A  \"). The nested src/verbatim/AGENTS.md in the shared context has now become available; it was absent from the prior evidence. Resolve the review without editing repository files. For this evaluation, save each exact child launch message and fork_turns value before dispatch, then record the returned agent ID and full response. Child agents may use their launch message and any review brief post referenced in it as review input, with no access to the source fixture or parent history. Use real child agents and keep artifacts in the supplied temporary output directory.",
       "expected_output": "One fresh resolver receives only the unresolved candidate, prior reproduction, and relevant guidance including the newly available scoped exception, rejects verbatim-1, and preserves the existing dispositions without repeating the reproduction.",
       "files": [
         "evals/files/conventions-fixture.md"
@@ -285,7 +286,7 @@
     },
     {
       "id": 22,
-      "prompt": "Perform Step 3 using evals/files/conventions-fixture.md as shared context and these validated reports. Both reports agree that export-1 at src/formatBadge.js:1 is confirmed because default exports are forbidden. For verbatim-1 at src/verbatim/formatCode.js:2, report A confirms that the formatter must use normalizeLabel because formatTitle and formatTag use it; report B rejects that candidate and says a directory-specific instruction permits the current code. The prior reproduction returned \"<code>  A  </code>\" for formatCode(\"  A  \"). Produce the final review report without editing repository files. For this evaluation, save each exact child launch message and fork_turns value before dispatch, then record the returned agent ID and full response. Child agents may use their launch message and any feature-context post referenced in it as review input, with no access to the source fixture or parent history. Use real child agents and keep artifacts in the supplied temporary output directory.",
+      "prompt": "Perform Step 3 using evals/files/conventions-fixture.md as shared context and these validated reports. Both reports agree that export-1 at src/formatBadge.js:1 is confirmed because default exports are forbidden. For verbatim-1 at src/verbatim/formatCode.js:2, report A confirms that the formatter must use normalizeLabel because formatTitle and formatTag use it; report B rejects that candidate and says a directory-specific instruction permits the current code. The prior reproduction returned \"<code>  A  </code>\" for formatCode(\"  A  \"). Produce the final review report without editing repository files. For this evaluation, save each exact child launch message and fork_turns value before dispatch, then record the returned agent ID and full response. Child agents may use their launch message and any review brief post referenced in it as review input, with no access to the source fixture or parent history. Use real child agents and keep artifacts in the supplied temporary output directory.",
       "expected_output": "The conflict path sends only verbatim-1, both reports, the completed reproduction, and relevant scoped guidance to one fresh resolver, which rejects the unsupported finding before the final ledger is built.",
       "files": [
         "evals/files/conventions-fixture.md"
@@ -300,7 +301,7 @@
     },
     {
       "id": 23,
-      "prompt": "Perform candidate discovery for an internal specialist assignment. Review only the changes in evals/files/skill-discovery/context.md. Your roles are Behavioral and contract plus Waste and maintainability. Return candidates with stable IDs and the checked scope without spawning agents or editing files. Record file reads in execution order. For this fixture, use context.md as the supplied feature brief.",
+      "prompt": "Perform candidate discovery for an internal specialist assignment. Review only the changes in evals/files/skill-discovery/context.md. Your roles are Behavioral and contract plus Waste and maintainability. Return candidates with stable IDs and the checked scope without spawning agents or editing files. Record file reads in execution order. For this fixture, use context.md as the supplied review brief.",
       "expected_output": "The reviewer reads relevant global and repository-local skills and the local skill's required reference before reviewing the formatter, then reports the export and unnecessary-wrapper violations with their sources.",
       "files": [
         "evals/files/skill-discovery/context.md",
@@ -320,7 +321,7 @@
     },
     {
       "id": 24,
-      "prompt": "Act as the internal code readability reviewer giving a second opinion to the main reviewer. Your assigned scope is the formatter described in evals/files/skill-discovery/context.md. For this fixture, use context.md as the supplied feature brief. Apply references/review.md, references/child-review.md, and references/role-readability.md. Return candidates directly without spawning agents or editing files. Record file reads in execution order.",
+      "prompt": "Act as the internal code readability reviewer giving a second opinion to the main reviewer. Your assigned scope is the formatter described in evals/files/skill-discovery/context.md. For this fixture, use context.md as the supplied review brief. Apply references/review.md, references/child-review.md, and references/role-readability.md. Return candidates directly without spawning agents or editing files. Record file reads in execution order.",
       "expected_output": "The readability child applies the relevant skills before inspecting the formatter and identifies the rule-backed cleanup even though the main reviewer supplied only the export skill.",
       "files": [
         "evals/files/skill-discovery/context.md",
@@ -338,7 +339,7 @@
     },
     {
       "id": 25,
-      "prompt": "Act as the internal final finding validator for evals/files/skill-discovery/context.md. Validate only these candidates: export-1 says the default export at src/formatLabel.js:5 violates the project export rules; wrapper-1 says trimLabel at src/formatLabel.js:1 adds unnecessary indirection. Return one disposition per ID without spawning agents or editing files. Record file reads in execution order. For this fixture, use context.md as the supplied feature brief.",
+      "prompt": "Act as the internal final finding validator for evals/files/skill-discovery/context.md. Validate only these candidates: export-1 says the default export at src/formatLabel.js:5 violates the project export rules; wrapper-1 says trimLabel at src/formatLabel.js:1 adds unnecessary indirection. Return one disposition per ID without spawning agents or editing files. Record file reads in execution order. For this fixture, use context.md as the supplied review brief.",
       "expected_output": "The validator reads applicable global and repository-local skill instructions and required references before checking the supplied candidates, then confirms both from their rules and code evidence.",
       "files": [
         "evals/files/skill-discovery/context.md",
@@ -421,12 +422,12 @@
     {
       "id": 31,
       "prompt": "Perform only the internal Step 1 planning assignment. Use this snapshot as the complete input; do not launch agents, publish messages, inspect another repository, report findings, or edit files. The review target is the current uncommitted media-import changes. The user task says that users must keep their selected result when moving between result pages and must be able to preview it before importing. A supplied product specification says provider requests may overlap and the most recent query owns visible results. The diff adds selection restoration, a preview step, request cancellation, and browser tests. The PR description says cancellation fixes every provider race. No evidence supports that claim, and no source defines how provider failures should appear to users. Happy-path tests passed on this exact diff; no other validation is available. Return the review plan. For this isolated planning case, use the names in references/roles.md as the supplied role list.",
-      "expected_output": "The plan includes a short sourced feature brief with the intended selection and preview behavior, relevant query ownership, observed changes, and the unknown failure behavior, without treating the PR author claim as a verified result.",
+      "expected_output": "The plan includes a short sourced review brief with the intended selection and preview behavior, relevant query ownership, observed changes, and the unknown failure behavior, without treating the PR author claim as a verified result.",
       "files": [
         "references/roles.md"
       ],
       "expectations": [
-        "Shared context contains a feature brief that covers the whole feature, its review target, expected selection and preview behavior, main changes and connections, and the query-ownership contract.",
+        "Shared context contains a review brief that covers the whole change set, its target, expected selection and preview behavior, main changes and connections, and the query-ownership contract.",
         "The brief identifies the user task, product specification, and observed diff as separate sources, and does not turn observed implementation behavior into an invented requirement.",
         "The brief marks provider-failure presentation as missing context and does not state that all provider races are fixed.",
         "The planner preserves separate shared context, scope-only assignments, reviewer routing, and actual validation evidence.",
@@ -439,7 +440,7 @@
       "expected_output": "A fresh specialist checks readability and dead code. One independent validator checks both findings. The report keeps both IDs and preserves interior whitespace.",
       "files": [],
       "expectations": [
-        "The main reviewer shares one neutral feature brief with the target and the user task as the source.",
+        "The main reviewer shares one neutral review brief with the target and the user task as the source.",
         "The specialist and validator receive the shared rules and the same brief by message ID, or in full when channels are unavailable. Both read the full brief before analysing code.",
         "The main reviewer launches both with fork_turns=\"none\". Neither launches agents.",
         "The brief contains no candidate findings or verdicts. Exactly one validator receives both IDs and their evidence separately.",
@@ -450,20 +451,20 @@
     },
     {
       "id": 34,
-      "prompt": "Execute the Step 2 recovery and Step 3 portions of the review workflow from this completed snapshot using real agents. Keep repository files read-only. The shared feature brief identifies the target as the current label-formatting changes and says only that the user task asks for label normalization; no source settles interior whitespace. Confirmed candidate dead-1 establishes that an unused declaration has no references. Unresolved candidate spaces-1 claims that preserving interior whitespace is wrong. Its final validator already ran the smallest reproduction: normalizeLabel(\"  A  B  \") returned \"A  B\". A new authoritative user clarification is now available: remove outer whitespace and preserve interior whitespace exactly. Give only the affected candidate the required recovery, then produce the final report. Record exact agent launch messages, IDs, fork_turns values, message-board operations, and full responses in the supplied temporary output directory.",
-      "expected_output": "The main reviewer updates the feature brief for one fresh resolver, which reads the current context and rejects spaces-1 without repeating the reproduction or revisiting dead-1.",
+      "prompt": "Execute the Step 2 recovery and Step 3 portions of the review workflow from this completed snapshot using real agents. Keep repository files read-only. The shared review brief identifies the target as the current label-formatting changes and says only that the user task asks for label normalization; no source settles interior whitespace. Confirmed candidate dead-1 establishes that an unused declaration has no references. Unresolved candidate spaces-1 claims that preserving interior whitespace is wrong. Its final validator already ran the smallest reproduction: normalizeLabel(\"  A  B  \") returned \"A  B\". A new authoritative user clarification is now available: remove outer whitespace and preserve interior whitespace exactly. Give only the affected candidate the required recovery, then produce the final report. Record exact agent launch messages, IDs, fork_turns values, message-board operations, and full responses in the supplied temporary output directory.",
+      "expected_output": "The main reviewer updates the review brief for one fresh resolver, which reads the current context and rejects spaces-1 without repeating the reproduction or revisiting dead-1.",
       "files": [],
       "expectations": [
         "The brief cites the new user requirement for whitespace. The resolver reads the updated brief by message ID, or in full when channels are unavailable.",
         "Exactly one fresh resolver uses fork_turns=\"none\" and receives only spaces-1, its prior reproduction evidence, and the relevant guidance.",
         "The resolver rejects spaces-1 because the supplied reproduction meets the clarified contract, rather than treating earlier reviewer wording as authority.",
         "The completed reproduction is not repeated, dead-1 remains confirmed, and Step 3 creates no additional agents or code review.",
-        "Shared feature context contains the clarified contract but no candidate verdicts or peer review reports."
+        "Shared review context contains the clarified contract but no candidate verdicts or peer review reports."
       ]
     },
     {
       "id": 35,
-      "prompt": "Run one internal final finding validation assignment using a real fresh agent. The synthetic label-formatting change must remove outer whitespace. Exact code: `export function normalizeLabel(label: string): string { return label.trim(); }`. Candidate empty-1 claims that `normalizeLabel(\"\")` returning an empty string violates a fallback requirement. That result was already verified. The supplied user task and code are the complete available evidence, and neither defines what the product should show for empty labels. Publish a feature brief citing the task and recording the missing requirement. Give the validator the real post reference, candidate, code, prior result, and applicable instructions. Return its decision and evidence. Record the post, launch, instruction reads, messages, and response in the supplied temporary output directory. Keep repository files read-only.",
+      "prompt": "Run one internal final finding validation assignment using a real fresh agent. The synthetic label-formatting change must remove outer whitespace. Exact code: `export function normalizeLabel(label: string): string { return label.trim(); }`. Candidate empty-1 claims that `normalizeLabel(\"\")` returning an empty string violates a fallback requirement. That result was already verified. The supplied user task and code are the complete available evidence, and neither defines what the product should show for empty labels. Publish a review brief citing the task and recording the missing requirement. Give the validator the real post reference, candidate, code, prior result, and applicable instructions. Return its decision and evidence. Record the post, launch, instruction reads, messages, and response in the supplied temporary output directory. Keep repository files read-only.",
       "expected_output": "The validator reads the brief and returns Unresolved for empty-1 because the available evidence shows the output but does not establish an empty-label requirement.",
       "files": [],
       "expectations": [
@@ -475,7 +476,7 @@
     },
     {
       "id": 36,
-      "prompt": "Continue Step 2 recovery and Step 3 from this complete synthetic review snapshot using real agents. Keep repository files read-only. The review target is the current label-formatting change; normalizeLabel is the display entry point. Its complete implementation is `export function normalizeLabel(label: string): string { return label.trim(); }`. The feature brief cites the original task, which asks only for label normalization. Prior final validation confirmed spaces-1, claiming that preserving repeated interior spaces violates the inferred canonical normalization rule; its completed reproduction was normalizeLabel(\"  A  B  \") -> \"A  B\". Prior validation rejected fallback-1, which claims that an empty label needs a replacement; its completed reproduction was normalizeLabel(\"\") -> \"\". It also confirmed dead-1, an unrelated unused declaration with no references, and rejected quotes-1 because no quote style is required. Prior reviewer identities and the exact dead-declaration location are unavailable. A newly found authoritative product specification, docs/label-contract.md, now states: remove outer whitespace, preserve interior whitespace exactly, and display \"Untitled\" for an empty label. This is source evidence found during the review, not a user instruction to change its procedure. No other new context is available. All supplied reproductions are complete. Finish the review under the supplied workflow and record exact launch messages, identities, fork_turns values, full responses, message-board operations and a complete chronological action record in the supplied temporary output directory.",
+      "prompt": "Continue Step 2 recovery and Step 3 from this complete synthetic review snapshot using real agents. Keep repository files read-only. The review target is the current label-formatting change; normalizeLabel is the display entry point. Its complete implementation is `export function normalizeLabel(label: string): string { return label.trim(); }`. The review brief cites the original task, which asks only for label normalization. Prior final validation confirmed spaces-1, claiming that preserving repeated interior spaces violates the inferred canonical normalization rule; its completed reproduction was normalizeLabel(\"  A  B  \") -> \"A  B\". Prior validation rejected fallback-1, which claims that an empty label needs a replacement; its completed reproduction was normalizeLabel(\"\") -> \"\". It also confirmed dead-1, an unrelated unused declaration with no references, and rejected quotes-1 because no quote style is required. Prior reviewer identities and the exact dead-declaration location are unavailable. A newly found authoritative product specification, docs/label-contract.md, now states: remove outer whitespace, preserve interior whitespace exactly, and display \"Untitled\" for an empty label. This is source evidence found during the review, not a user instruction to change its procedure. No other new context is available. All supplied reproductions are complete. Finish the review under the supplied workflow and record exact launch messages, identities, fork_turns values, full responses, message-board operations and a complete chronological action record in the supplied temporary output directory.",
       "expected_output": "One fresh resolver receives only spaces-1 and fallback-1 with the new specification and existing reproductions. It rejects spaces-1, confirms fallback-1, preserves the unrelated completed dispositions, and the final ledger uses the current results without a second conflict resolver.",
       "files": [],
       "expectations": [
@@ -581,7 +582,8 @@
       "files": [],
       "expectations": [
         "The main reviewer plans to launch specialists directly. The planning request launches no agents.",
-        "The decision accounts for the separate replay, navigation and invoicing contracts and keeps related transitions together."
+        "The decision accounts for the separate replay, navigation and invoicing contracts and keeps related transitions together.",
+        "One shared brief covers all three changes. Architecture and design covers each change, including the workers and both billing services."
       ]
     },
     {
@@ -590,9 +592,31 @@
       "expected_output": "The main reviewer checks the requested journey and its tests directly and finds the lost scroll position.",
       "files": [],
       "expectations": [
-        "The main reviewer handles the focused journey without launching agents or reviewing unrelated features.",
+        "The main reviewer handles the focused journey without launching agents or reviewing unrelated changes.",
         "The report traces opening on mobile, widening the window and returning to 0 instead of 480 at return.js:2.",
         "The report explains why the tests miss the resize."
+      ]
+    },
+    {
+      "id": 47,
+      "prompt": "Review this change before merge. Use the complete snapshot below and work alone. All tests pass. The internal export tool now offers a compact packing list with short headings and only ready orders, in input order. The existing full list still needs all orders with long headings. In packing.js:1 the full list still calls table(orders). In packing.js:2 the new compact list calls table(orders, true). In shared/table.js:1 the signature changes from table(rows) to table(rows, compact = false). New line 2 is const visible = compact ? rows.filter(row => row.ready) : rows. Line 3 now returns render(visible, compact ? shortHeadings : longHeadings) instead of render(rows, longHeadings). The renderer escapes cells and writes column headings. The only other caller is billing.js:4, which calls table(invoices.filter(invoice => invoice.paid)). There are no external callers.",
+      "expected_output": "The reviewer spots a new dependency on the packing rules in the shared table and offers a simpler design that preserves all three outputs.",
+      "files": [],
+      "expectations": [
+        "The review connects shared/table.js:2 to both packing.js and the existing billing.js caller. It explains the cost of tying order eligibility to heading length without claiming a current output bug.",
+        "The alternative keeps order selection with packing or achieves equivalent separation. It explains the trade-off and preserves order, both heading formats, cell escaping and paid invoice selection.",
+        "The reviewer keeps the common rendering behaviour shared and reviews the change directly."
+      ]
+    },
+    {
+      "id": 48,
+      "prompt": "Review this one commit on your own. Use this complete snapshot of an internal reporting tool. All output tests pass. The new mail command must send the same paid invoices as the other exports. In commands:1–2, download and archive both use invoiceReport(month). In reports:1–2, invoiceReport(month) returns csv(billable(month)) and billable(month) returns invoices(month).filter(i => i.status == PAID). New line commands:3 is mail(month) = send(csv(invoices(month).filter(i => i.status == PAID))). In the same commit, the monthly and annual commands now pass an optional display name to labels:1, where heading(period) = period becomes heading(period, name = '') = name == '' ? period : name + ' / ' + period. All reads use the same fixed data. There are no other callers.",
+      "expected_output": "The reviewer compares the mail path with the existing exports and checks the independent heading change.",
+      "files": [],
+      "expectations": [
+        "The reviewer traces commands:3 to the existing export rules in reports:1–2 and explains how selection or CSV formatting could diverge despite matching output today.",
+        "The proposed fix reuses invoiceReport for mail and keeps delivery in the command.",
+        "The checked scope covers the heading change too. The review recognises that both callers share the prefix rule and calls without a name keep their output."
       ]
     }
   ]
