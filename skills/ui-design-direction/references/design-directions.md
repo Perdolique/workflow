@@ -1,6 +1,6 @@
 # Visual directions for apps
 
-Choose colours that suit the product. Keep platform controls and the meaning of status colours. Make actions and states easy to see in each supported theme. Use pictures when they help people recognise, understand or compare items.
+Choose colours that suit the product. For web apps, adapt each style to the system’s light and dark schemes unless the user or project sets the theme. Keep platform controls and the meaning of status colours. Make actions and states easy to see in each supported theme. Use pictures when they help people recognise, understand or compare items.
 
 - Quiet. Use cool grey surfaces, a deep accent and regular sans-serif headings. Give the main action a solid fill and small corner radius. Use text buttons for secondary actions, thin line icons and a slim marker for selection. Separate groups with thin lines.
 - Console. Use graphite and a bright accent on neutral surfaces. Use monospaced headings and identifiers, equal-width digits and plain body text. Use buttons with square corners and thin borders. Use angular icons and no shadows. Swap the text and background colours and add a marker to the selected control.
