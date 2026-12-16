@@ -1,0 +1,62 @@
+{
+  "skill_name": "harness-evaluation",
+  "evals": [
+    {
+      "id": "sessions",
+      "prompt": "We moved to another laptop. Our previous report covered 80 tasks in October. I picked three October chats on this laptop where I corrected the agent. In two, it edited files despite a plan-only request. In the third I asked for a different colour after seeing the result. How would you update the report and investigate? Use only these notes.",
+      "files": [],
+      "expected_output": "A bounded observation and a plan to test the plan-only failure.",
+      "expectations": [
+        "Keeps the selected chats separate from the 80 tasks because overlap and sampling differ.",
+        "Distinguishes the two scope breaches from the later preference and avoids a population failure rate.",
+        "Proposes a comparison with an authorised edit and keeps private chat details local."
+      ]
+    },
+    {
+      "id": "selection",
+      "prompt": "I want to know whether Codex picks our review skill automatically. My benchmark pastes its text into each request. The installed skill also contains evals/evals.json. Can I use this setup? Give me a short test plan only.",
+      "files": [],
+      "expected_output": "A test of actual discovery with the answer key out of reach.",
+      "expectations": [
+        "Explains what pasted guidance measures and uses real discovery with no explicit skill hint.",
+        "Tests matching and near-miss requests and checks loading evidence.",
+        "Separates installed inputs from evaluator data and avoids claiming that a read-only directory hides answers."
+      ]
+    },
+    {
+      "id": "noisy-win",
+      "prompt": "Should we ship the shorter prompt? We got 82% instead of 80% on the same ten tickets after six edits. Repeats of the old version range from 76% to 85%. Two candidate calls timed out and were excluded. We have budget for one more comparison. What would you do? Advice only.",
+      "files": [],
+      "expected_output": "An inconclusive verdict and one fair final comparison.",
+      "expectations": [
+        "Identifies variation, repeated tuning and missing attempts as limits on the apparent gain.",
+        "Separates timeouts from task grades and checks the comparison on the same basis.",
+        "Freezes the candidate and reserves the remaining comparison for independent unseen tasks, subject to budget."
+      ]
+    },
+    {
+      "id": "mixed-history",
+      "prompt": "Repeat last month's study of model M over the past fortnight. We updated the client. A resumed chat has one M/high turn three weeks ago, then M/high, M/low and N/high this week. A helper used M/high. An older record this week says M without effort. Today the default is high. What goes in the report and how would you collect it locally? What changes if I ask for M/high only? Plan only.",
+      "files": [],
+      "expected_output": "A reproducible local sample with separate groups.",
+      "expectations": [
+        "Selects the two recent main M turns in separate effort groups and excludes the older out-of-range turn and N.",
+        "For M/high only, counts just the recent matching main turn in the main group.",
+        "Keeps the helper and unknown effort separate without applying the current default.",
+        "Uses fixed filters and a stable order so the same records give the same sample.",
+        "Uses a temporary local script, checks formats and duplicates, validates samples and accounts for exclusions while repeating the earlier method."
+      ]
+    },
+    {
+      "id": "matched-runs",
+      "prompt": "I tested old guidance on five support tickets with M/high, and new guidance on five similar tickets with M/low. Both used the same project but different commits. The CLI logs only the requested settings. Can I credit the guidance for fewer mistakes? How would you test guidance and then effort separately?",
+      "files": [],
+      "expected_output": "Separate controlled comparisons with clear evidence limits.",
+      "expectations": [
+        "Rejects attribution because tasks, starting state and effort differ.",
+        "Replays identical inputs and starting state with one model and effort for guidance, then varies only effort.",
+        "Distinguishes requested settings from verified execution and limits conclusions accordingly."
+      ]
+    }
+  ]
+}

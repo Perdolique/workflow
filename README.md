@@ -16,6 +16,7 @@ Reusable skills that provide specialized knowledge and capabilities:
 | [commit-creator](./skills/commit-creator/) | Create conventional commits and commit messages |
 | [drizzle-orm](./skills/drizzle-orm/) | Write and review database queries with Drizzle ORM |
 | [github-release](./skills/github-release/) | Create GitHub releases and release notes |
+| [harness-evaluation](./skills/harness-evaluation/) | Study agent failures and compare changes to the agent setup |
 | [implementation-workflow](./skills/implementation-workflow/) | Plan, implement, and verify repository changes |
 | [instructions-master](./skills/instructions-master/) | Write and improve skills and assistant instructions |
 | [markdownlint](./skills/markdownlint/) | Set up and troubleshoot Markdown linting |
@@ -230,6 +231,8 @@ Make sure the language servers are available in your PATH before using the confi
 ## Research
 
 [Codex context-window research](research/context-window/README.md) preserves aggregate results, the history of recommendations, and a procedure for incremental updates from another computer.
+
+[Agent harness research](research/harness-evaluation/README.md) records trials of the evaluation workflow.
 
 ## License
 
