@@ -25,3 +25,14 @@ On the same system, the skill stage took 5.3 s with the shared queue and 2.9 s w
 **Accepted on 14 December 2026.** Read the global skill list and discover Workflow skills at the same time. Both must succeed before setup checks for duplicate names and starts installation. Setup buffers the two command logs separately so that failures keep their own diagnostics.
 
 On the same system, the median preparation time fell from 3.62 s (3.47–3.67 s) to 2.82 s (2.76–2.86 s) over three alternating runs per version. The baseline was the local version with independent terminal groups and sequential startup checks. Time from the first child process launch to the first installation or update request in a terminal. Use the real global list (38 entries here) and Git discovery (20 skills), stopping before installation. Network and cache conditions affect the saving. Recheck if the CLI changes how it lists global skills.
+
+## Codex skill catalogue
+
+**Tested on 16 December 2026.** Keep the default layout for now. With 161 skills, `descriptions_and_names` saved about 30% of the catalogue tokens but left 24 names out of the initial list. With 64 skills, it saved about 9% and showed every name. Recheck after changes to the plugin mix or the catalogue limits. The effect on skill selection remains untested.
+
+| Catalogue | Default tokens | Grouped tokens | Names shown after grouping |
+| --- | ---: | ---: | ---: |
+| Full chat with 28 plugins | 4,873 | 3,416 | 137 of 161 |
+| Local CLI with 8 plugins | 1,653 | 1,506 | 64 of 64 |
+
+The comparison used revision `be8f836`, macOS, Codex CLI 0.178.0 and GPT-6.3 Astra. Run `codex debug prompt-input hello` in an isolated Codex home with the same cached plugins and skills. Alternate the default layout and `skills.catalog_layout = "descriptions_and_names"` in TOML. Restore the original path prefixes and include the same host heading for both full chat samples. Check that the default block matches the original prompt before comparing names. Count the whole `<skills_instructions>` block with tiktoken 0.14.0 and `o200k_base`. All three runs per layout gave the same counts. These are local estimates for one catalogue, excluding tool definitions and skill file contents.
