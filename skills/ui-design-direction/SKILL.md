@@ -1,6 +1,6 @@
 ---
 name: ui-design-direction
-description: Use when the user asks for help choosing an app’s layout or visual direction, UI sketches or mockups, or a UI design brief for web, mobile, or desktop.
+description: Use when designing a new web, mobile or desktop app, choosing an app’s layout or visual style, creating UI sketches or mockups, or writing a UI design brief.
 license: Unlicense
 ---
 
@@ -8,6 +8,16 @@ license: Unlicense
 
 - For advice, give a recommendation and its main trade-off in chat.
 - Write a brief only when the user asks for one or agrees to it.
+
+## Design a new app screen
+
+- Keep approved choices, platform conventions and existing app patterns.
+- Choose the layout and spacing for the task, screen size and input method. Keep related facts together. Make the main action easy to reach and its effect clear.
+- Match the tone to the audience and task. Express the style through type, colour and controls. Add decoration to task screens only when the user asks for it.
+- For warnings and decisions that are hard to undo, use a calm tone and familiar platform controls. Make the consequences clear and skip the picker.
+- Otherwise, when the user wants a single design for a new app and leaves the style to you, run `node scripts/pick.ts` once from this skill’s directory with the main task as its argument. Use `scan` for lists, `compare` for choosing between options, `control` for live tools, `read` for long content or `edit` for entering data.
+  - Use the suggestion for appearance only. If no task fits or the script is unavailable, choose a suitable style yourself.
+- Apply the [visual direction](references/design-directions.md) across related screens. Adapt it to the task and product. Check the main action, states and supplied facts at the requested sizes and in the supported themes.
 
 ## Clarify the design
 
@@ -24,7 +34,7 @@ license: Unlicense
 3. When the user wants options, make them easy to compare.
    - Use the product’s content and the user’s task to shape each option.
    - Show two or three sketches of the same screen with the same content.
-   - Use the [design direction catalog](references/design-directions.md) for ideas.
+   - Use the [visual directions](references/design-directions.md) for style ideas. Choose layouts for the task and platform.
    - If previews are unavailable and the user only wants advice, describe each option in chat.
    - For layouts, keep the chosen style. Vary emphasis, density, or how users find the main action.
    - For palettes, keep the layout fixed. Show the background, text, main action, and a relevant state.
