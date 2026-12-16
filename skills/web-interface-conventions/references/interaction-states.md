@@ -26,5 +26,7 @@
 
 - Give a dialog a clear accessible name and an initial focus target.
 - Support the close action and the platform's expected keyboard dismissal when cancellation is allowed.
-- On close, cancel or detach work owned by the dialog. Restore focus only if the dialog owned it when closing started; use the connected, visible opener or a visible fallback for the same task.
+- On close, cancel or detach work owned by the dialog.
+- Restore focus only if the dialog owned it when closing began. If focus stays inside the closed dialog or falls to the page body, focus the visible, connected opener or a visible fallback for the same task. Leave focus alone if it moved elsewhere.
+- Check closing with the opener hidden or removed. Focus can still be inside the dialog just after `close()`.
 - Keep errors and retry actions inside the dialog while it remains the active task.
