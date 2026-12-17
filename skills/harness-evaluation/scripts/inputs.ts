@@ -3,6 +3,7 @@ import { lstatSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 
 export type Mode = 'text' | 'skills' | 'edit'
+export type Comparison = 'setup' | 'settings' | 'aa'
 
 export interface Asset {
   name: string;
@@ -91,7 +92,6 @@ function variant(path: string, mode: Mode) {
   }
 }
 
-
 interface Suite {
   instruction_file?: string;
   evals: Task[];
@@ -114,9 +114,11 @@ function snapshot(root: string, name: string) {
   const local = relative(root, real)
   const parts = local.split(sep)
   const entry = lstatSync(real)
+  const fixture = parts[0] === 'evals' && parts[1] === 'files'
+  const reference = parts[0] === 'references' && parts.length === 2 && /^[\w-]+\.md$/.test(parts[1])
 
-  if (!entry.isFile() || real !== path || parts[0] !== 'evals' || parts[1] !== 'files') {
-    throw new Error('Use regular inputs under evals/files only')
+  if (!entry.isFile() || real !== path || !(fixture || reference)) {
+    throw new Error('Use regular inputs under evals/files or a named references/*.md file')
   }
 
   const label = parts.join('/')
@@ -128,7 +130,7 @@ function snapshot(root: string, name: string) {
   }
 }
 
-export function prepare(suite: string, ids: string[], repeats: number, variants: string[], mode: Mode = 'text') {
+export function prepare(suite: string, ids: string[], repeats: number, variants: string[], mode: Mode = 'text', comparison: Comparison = 'setup') {
   const unique = new Set(ids)
 
   if (!Number.isSafeInteger(repeats) || repeats < 1 || !ids.length || unique.size !== ids.length) {
@@ -143,7 +145,13 @@ export function prepare(suite: string, ids: string[], repeats: number, variants:
   const root = realpathSync(target)
   const setups = variants.map(path => variant(path, mode))
 
-  if (setups.length !== 2 || setups[0].digest === setups[1].digest) throw new Error('The two variants are identical')
+  if (setups.length !== 2) throw new Error('Provide exactly two variants')
+
+  const same = setups[0].digest === setups[1].digest
+
+  if (same && comparison === 'setup') throw new Error('The two variants are identical. Use --aa to measure noise')
+
+  if (!same && comparison === 'aa') throw new Error('A/A requires the same setup on both sides')
 
   const requests = []
 

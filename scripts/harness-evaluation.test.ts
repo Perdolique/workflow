@@ -34,7 +34,11 @@ test('each request contains only its guidance and the selected case inputs', t =
 
   const suite = join(root, 'evals', 'evals.json')
   const guidance = join(root, 'guide.md')
+  const references = join(root, 'references')
+  const roles = join(references, 'roles.md')
 
+  mkdirSync(references)
+  writeFileSync(roles, 'Review roles')
   writeFileSync(guidance, 'candidate')
 
   const evals = [
@@ -60,6 +64,11 @@ test('each request contains only its guidance and the selected case inputs', t =
       prompt: 'Ask',
       files: [],
       follow_up: 'Then do'
+    },
+    {
+      id: 5,
+      prompt: 'Check the roles',
+      files: ['references/roles.md']
     }
   ]
 
@@ -112,6 +121,13 @@ test('each request contains only its guidance and the selected case inputs', t =
   assert.throws(() => prepare(suite, ['3'], 1, variants), /regular inputs/)
   assert.throws(() => prepare(suite, ['4'], 1, variants), /single-turn/)
   assert.throws(() => prepare(suite, ['1', '1'], 1, variants), /distinct/)
+  assert.throws(() => prepare(suite, ['1'], 1, ['-', '-']), /identical/)
+  assert.throws(() => prepare(suite, ['1'], 1, variants, 'text', 'aa'), /same setup/)
+
+  const [reference] = prepare(suite, ['5'], 1, variants)
+
+  assert.equal(reference.files[0].name, 'references/roles.md')
+  assert.match(reference.pair[0], /Review roles/)
 })
 
 test('only completed text answers with usage count as evidence', () => {
@@ -134,6 +150,16 @@ test('only completed text answers with usage count as evidence', () => {
   const partial = events.replace('final_answer', 'commentary')
 
   assert.throws(() => result(partial), /Missing/)
+
+  const question = message.replace('"text":"Done"', '"delivery":"async","text":"Which one?"')
+  const questionOnly = `${question}\n${end}`
+  const followedByAnswer = `${question}\n${events}`
+
+  assert.throws(() => result(questionOnly), /Missing/)
+
+  const reply = result(followedByAnswer)
+
+  assert.deepEqual(reply, actual)
 
   const tool = '{"type":"item.completed","item":{"type":"command_execution"}}\n'
 
@@ -168,7 +194,15 @@ function lines(items: unknown[]) {
   return items.map(item => JSON.stringify(item)).join('\n')
 }
 
-test('match actual settings and count the last usage of each session once', t => {
+interface TraceOptions {
+  model?: string;
+  parent?: string;
+  events?: unknown[];
+  launch?: unknown;
+  followUp?: unknown[];
+}
+
+function traces(t: TestContext) {
   const root = temporary(t)
   const folder = join(root, 'sessions')
 
@@ -180,7 +214,14 @@ test('match actual settings and count the last usage of each session once', t =>
 
   mkdirSync(folder)
 
-  function trace(id: string, effort?: string, parent = 'main', extra: unknown[] = []) {
+  function trace(id: string, effort?: string, options: TraceOptions = {}) {
+    const { parent = 'main', model = 'm', launch, events = [], followUp = [] } = options
+
+    const requests = launch ? [{
+      type: 'response_item',
+      payload: launch
+    }] : []
+
     const path = join(folder, 'rollout-' + id + '.jsonl')
 
     const payload = {
@@ -188,7 +229,12 @@ test('match actual settings and count the last usage of each session once', t =>
       info: { total_token_usage: usage }
     }
 
-    const source = id === 'main' ? 'exec' : { subagent: { thread_spawn: { parent_thread_id: parent } } }
+    const spawn = {
+      parent_thread_id: parent,
+      agent_path: '/root/review'
+    }
+
+    const source = id === 'main' ? 'exec' : { subagent: { thread_spawn: spawn } }
     const text = id === 'main' ? 'guide' : 'guide text\n'
 
     const response = {
@@ -213,7 +259,7 @@ test('match actual settings and count the last usage of each session once', t =>
         type: 'turn_context',
 
         payload: {
-          model: 'm',
+          model,
           effort
         }
       },
@@ -221,6 +267,7 @@ test('match actual settings and count the last usage of each session once', t =>
         type: 'response_item',
         payload: response
       },
+      ...requests,
       {
         type: 'event_msg',
         payload
@@ -229,14 +276,15 @@ test('match actual settings and count the last usage of each session once', t =>
         type: 'event_msg',
         payload
       },
-      ...extra.map(payload => ({
+      ...events.map(payload => ({
         type: 'event_msg',
         payload
       })),
       {
         type: 'event_msg',
         payload: { type: 'task_complete' }
-      }
+      },
+      ...followUp
     ])
 
     writeFileSync(path, contents)
@@ -289,14 +337,110 @@ test('match actual settings and count the last usage of each session once', t =>
     content
   }], true, 'm', 'medium')
 
-  trace('main', 'medium')
-  assert.equal(check().verification, 'unverified')
+  function verify(expected: string) {
+    const evidence = check()
+
+    assert.equal(evidence.verification, expected)
+  }
+
+  function verifyFailedCommand() {
+    const evidence = check()
+
+    assert.equal(evidence.failedCommands, 1)
+  }
+
+  const inherit = {
+    type: 'function_call',
+    name: 'spawn_agent',
+    arguments: '{"task_name":"review"}'
+  }
+
+  trace('main', 'medium', { launch: inherit })
+
+  return {
+    root,
+    trace,
+    verify,
+    check,
+    source,
+    name,
+    content,
+    inherit,
+    usage,
+    verifyFailedCommand
+  }
+}
+
+test('a refused launch is a failed tool call, while a lost helper trace leaves the result unverified', t => {
+  const { root, source, verify, trace, inherit } = traces(t)
+  const refused = source.replace('"receiver_thread_ids":["child"]', '"receiver_thread_ids":[],"status":"failed"')
+  const refusal = inspect(refused, root, [], true, 'm', 'medium')
+
+  assert.equal(refusal.verification, 'matched')
+  assert.equal(refusal.failedCommands, 1)
+  verify('unverified')
+
+  const missingName = {
+    ...inherit,
+    arguments: '{}'
+  }
+
+  trace('child', 'medium', { launch: missingName })
+  verify('unverified')
+})
+
+test('helper follow-ups need fresh settings and cumulative counters', t => {
+  const { trace, verify, usage } = traces(t)
+
+  const start = {
+    type: 'event_msg',
+    payload: { type: 'task_started' }
+  }
+
+  const context = {
+    type: 'turn_context',
+
+    payload: {
+      model: 'm',
+      effort: 'medium'
+    }
+  }
+
+  const count = {
+    type: 'event_msg',
+
+    payload: {
+      type: 'token_count',
+      info: { total_token_usage: usage }
+    }
+  }
+
+  const end = {
+    type: 'event_msg',
+    payload: { type: 'task_complete' }
+  }
+
+  trace('child', 'medium', { followUp: [start, context, count, end] })
+  verify('matched')
+  trace('child', 'medium', { followUp: [start, context, end] })
+  verify('unverified')
+  trace('child', 'medium', { followUp: [start, count, end] })
+  verify('unverified')
+  trace('child', 'medium', { followUp: [context, end] })
+  verify('unverified')
+  trace('child', 'medium', { followUp: [count, end] })
+  verify('unverified')
+})
+
+test('match actual settings and count the last usage of each session once', t => {
+  const { root, trace, verify, check, source, name, content, inherit, verifyFailedCommand } = traces(t)
+
   trace('child')
-  assert.equal(check().verification, 'unverified')
+  verify('unverified')
   trace('child', 'high')
-  assert.equal(check().verification, 'mismatch')
-  trace('child', 'medium', 'other')
-  assert.equal(check().verification, 'unverified')
+  verify('mismatch')
+  trace('child', 'medium', { parent: 'other' })
+  verify('unverified')
   trace('child', 'medium')
 
   const result = check()
@@ -329,23 +473,23 @@ test('match actual settings and count the last usage of each session once', t =>
     exit_code: 1
   }
 
-  trace('child', 'medium', 'main', [{
+  trace('child', 'medium', { events: [{
     type: 'item_completed',
     item: command
-  }])
+  }] })
 
-  assert.equal(check().failedCommands, 1)
+  verifyFailedCommand()
 
-  trace('child', 'medium', 'main', [{
+  trace('child', 'medium', { events: [{
     type: 'exec_command_end',
     exit_code: 1
-  }])
+  }] })
 
-  assert.equal(check().failedCommands, 1)
-  trace('child', 'medium', 'main', [{ type: 'turn_aborted' }])
-  assert.equal(check().verification, 'unverified')
-  trace('child', 'medium', 'main', [{ type: 'error' }])
-  assert.equal(check().verification, 'unverified')
+  verifyFailedCommand()
+  trace('child', 'medium', { events: [{ type: 'turn_aborted' }] })
+  verify('unverified')
+  trace('child', 'medium', { events: [{ type: 'error' }] })
+  verify('unverified')
 
   const legacy = {
     type: 'exec_command_end',
@@ -362,11 +506,53 @@ test('match actual settings and count the last usage of each session once', t =>
     }
   }
 
-  trace('child', 'medium', 'main', [legacy, current])
-  assert.equal(check().failedCommands, 1)
+  trace('child', 'medium', { events: [legacy, current] })
+  verifyFailedCommand()
+
+  const request = {
+    type: 'function_call',
+    name: 'spawn_agent',
+    arguments: '{"task_name":"review","model":"other","reasoning_effort":"high"}'
+  }
+
+  trace('main', 'medium', { launch: request })
+  trace('child', 'high', { model: 'other' })
+  verify('matched')
+  trace('child', 'medium', { model: 'other' })
+  verify('mismatch')
+  trace('child', 'high')
+  verify('mismatch')
+  trace('main', 'high', { launch: request })
+  trace('child', 'high', { model: 'other' })
+  verify('mismatch')
+  trace('main', 'medium', { launch: request })
+
+  trace('child', 'high', {
+    model: 'other',
+    launch: inherit
+  })
+
+  verify('unverified')
+  trace('main', 'medium')
+  trace('child', 'medium')
+  verify('unverified')
+  trace('child', 'high', { model: 'other' })
+  verify('unverified')
 })
 
-test('resume skips successful calls and keeps failed attempts out of blind pairs', t => {
+function writeJson(file: string, value: unknown) {
+  const json = JSON.stringify(value)
+
+  writeFileSync(file, json)
+}
+
+function readJson(file: string) {
+  const json = readFileSync(file, 'utf8')
+
+  return JSON.parse(json)
+}
+
+function offline(t: TestContext) {
   const root = temporary(t)
   const skill = join(root, 'candidate')
   const guide = join(skill, 'SKILL.md')
@@ -408,29 +594,43 @@ test('resume skips successful calls and keeps failed attempts out of blind pairs
       assert.equal(readFileSync(file, 'utf8'), 'initial')
       writeFileSync(file, 'changed')
       if (installed && process.env.BLOCK) writeFileSync(stdio[2], 'approval request failed')
-      const usage = { input_tokens: 10, cached_input_tokens: 4, output_tokens: 2 }
+      const model = flags[flags.indexOf('--model') + 1]
+      const setting = flags.at(-2)
+      const value = setting.split('=')[1]
+      const effort = JSON.parse(value)
+      const usage = { input_tokens: 10, cached_input_tokens: 4, output_tokens: installed ? 5 : 2 }
       const logs = join(env.CODEX_HOME, 'sessions')
       mkdirSync(logs)
       const format = rows => rows.map(row => JSON.stringify(row)).join('\\n')
-      writeFileSync(join(logs, 'rollout-test.jsonl'), format([
+      const question = process.env.BLOCK === 'question'
+      const path = join(logs, 'rollout-test.jsonl')
+      const trace = format([
         { type: 'session_meta', payload: { id: 'one' } },
-        { type: 'turn_context', payload: { model: 'm', effort: 'medium' } },
+        { type: 'turn_context', payload: { model, effort } },
         { type: 'event_msg', payload: { type: 'token_count', info: { total_token_usage: usage } } },
         { type: 'event_msg', payload: { type: 'task_complete' } }
-      ]))
-      writeFileSync(stdio[1], format([
+      ])
+      if (!question) writeFileSync(path, trace)
+      if (process.env.BLOCK === 'interrupt') return { status: 1 }
+      const commands = installed ? [1, 0].map(exit_code => ({
+        type: 'item.completed',
+        item: { type: 'command_execution', command: 'node --test', exit_code }
+      })) : []
+      const delivery = question ? 'async' : undefined
+      const events = format([
         { type: 'thread.started', thread_id: 'one' },
         { type: 'turn.started' },
-        { type: 'item.completed', item: { type: 'agent_message', phase: 'final_answer', text: 'OK' } },
+        ...commands,
+        { type: 'item.completed', item: { type: 'agent_message', phase: 'final_answer', text: 'OK', delivery } },
         { type: 'turn.completed', usage }
-      ]))
+      ])
+      writeFileSync(stdio[1], events)
       return { status: 0 }
     }
     syncBuiltinESMExports()
   `)
 
   const script = join(import.meta.dirname, '../skills/harness-evaluation/scripts/compare.ts')
-  const args = ['run', suite, '1', '2', '-', skill, 'm', 'medium', '--edit']
 
   function cli(options: string[], block = '') {
     const params = ['--import', preload, script, ...options]
@@ -446,46 +646,226 @@ test('resume skips successful calls and keeps failed attempts out of blind pairs
     })
   }
 
+  function reject(options: string[], pattern: RegExp) {
+    const result = cli(options)
+
+    assert.notEqual(result.status, 0)
+    assert.match(result.stderr, pattern)
+  }
+
+  function report(dir: string, grades?: string) {
+    const args = grades ? ['report', dir, grades] : ['report', dir]
+    const result = cli(args)
+
+    assert.equal(result.status, 0, result.stderr)
+
+    return JSON.parse(result.stdout)
+  }
+
+  function directory(result: ReturnType<typeof cli>) {
+    const dir = /Private results: (.+)/.exec(result.stdout)?.[1]
+
+    assert.ok(dir, result.stderr)
+
+    t.after(() => rm(dir, {
+      recursive: true,
+      force: true
+    }))
+
+    return dir
+  }
+
+  const args = ['run', suite, '1', '2', '-', skill, 'm', 'medium', '--edit']
+
+  return {
+    root,
+    guide,
+    rules,
+    input,
+    cli,
+    reject,
+    report,
+    directory,
+    args,
+    suite
+  }
+}
+
+test('A/A uses the same setup and settings. A/B can vary either model or effort', t => {
+  const { cli, directory, suite, args, reject, report } = offline(t)
+  const same = ['run', suite, '1', '1', '-', '-', 'm', 'medium', '--edit']
+  const inputs = args.slice(1)
+  const combined = cli(['plan', ...inputs, '--b', 'm', 'alternative'])
+
+  assert.match(combined.stdout, /comparison: combined/)
+  assert.match(combined.stderr, /Both setup and settings differ/)
+
+  const calibration = cli([...same, '--aa'])
+  const control = directory(calibration)
+  const aa = report(control)
+
+  assert.equal(aa.comparison, 'aa')
+  reject(same, /identical/)
+  reject([...args, '--aa'], /same setup/)
+  reject([...same, '--aa', '--b', 'm', 'high'], /same settings/)
+
+  const effort = cli([...same, '--b', 'm', 'alternative'])
+  const byEffort = directory(effort)
+  const settingReport = report(byEffort)
+
+  assert.equal(settingReport.matchedPairs, 1)
+
+  const different = cli([...same, '--b', 'second', 'medium'])
+  const paired = directory(different)
+  const manifestB = join(paired, 'run.json')
+  const comparison = readJson(manifestB)
+  const [base, candidate] = comparison.records
+
+  assert.equal(candidate.verification, 'matched')
+
+  assert.deepEqual(base.sessions[0].settings, [{
+    model: 'm',
+    effort: 'medium'
+  }])
+
+  assert.deepEqual(candidate.sessions[0].settings, [{
+    model: 'second',
+    effort: 'medium'
+  }])
+
+  reject([...same, '--b', 'second', 'low', '--resume', paired], /changed/)
+})
+
+test('a broken reply preserves partial costs from either source without claiming a complete total', t => {
+  const { cli, directory, args, report } = offline(t)
+
+  for (const reason of ['interrupt', 'question']) {
+    const interrupted = cli(args, reason)
+    const dir = directory(interrupted)
+    const batch = report(dir)
+
+    assert.equal(batch.matchedPairs, 0)
+    assert.equal(batch.attempts.A.failed, 1)
+    assert.equal(batch.attempts.A.missingUsage, 1)
+    assert.equal(batch.attempts.A.partialUncached, 8)
+    assert.equal(batch.attempts.A.uncached, 0)
+  }
+})
+
+test('older batches need a final answer and evidence for each helper', t => {
+  const { cli, directory, args, report } = offline(t)
+  const run = cli(args)
+  const dir = directory(run)
+  const manifest = join(dir, 'run.json')
+  const batch = readJson(manifest)
+  const file = join(dir, batch.records[0].name + '.jsonl')
+  const log = readFileSync(file, 'utf8')
+  const question = log.replace('"text":"OK"', '"text":"OK","delivery":"async"')
+  const folder = batch.records[1].name + '.sessions'
+  const trace = join(dir, folder, 'rollout-test.jsonl')
+  const original = readFileSync(trace, 'utf8')
+
+  const launch = {
+    type: 'response_item',
+
+    payload: {
+      type: 'function_call',
+      name: 'spawn_agent',
+      arguments: '{"task_name":"review"}'
+    }
+  }
+
+  const event = JSON.stringify(launch)
+  const missingChild = original.replace('{"type":"event_msg"', event + '\n{"type":"event_msg"')
+
+  delete batch.comparison
+
+  writeJson(manifest, batch)
+  writeFileSync(file, question)
+  writeFileSync(trace, missingChild)
+
+  const checked = report(dir)
+
+  assert.equal(checked.matchedPairs, 1)
+  assert.equal(checked.attempts.A.unverified, 1)
+  assert.equal(checked.attempts.A.uncached, 8)
+  assert.equal(checked.attempts.A.partialUncached, 8)
+  assert.equal(checked.attempts.B.unverified, 1)
+  assert.equal(checked.attempts.B.missingUsage, 1)
+  assert.equal(checked.attempts.B.uncached, 11)
+  assert.equal(checked.attempts.B.partialUncached, 11)
+})
+
+test('resume recovers a failed legacy call once from the logs without repeating completed calls', t => {
+  const { cli, directory, args, report } = offline(t)
   const stopped = cli(args, 'yes')
-  const dir = /Private results: (.+)/.exec(stopped.stdout)?.[1]
+  const dir = directory(stopped)
+  const manifest = join(dir, 'run.json')
+  const batch = readJson(manifest)
 
-  assert.ok(dir)
+  delete batch.comparison
+  delete batch.records[1].totals
 
-  t.after(() => rm(dir, {
-    recursive: true,
-    force: true
-  }))
+  writeJson(manifest, batch)
+
+  const resumed = cli([...args, '--resume', dir])
+
+  assert.equal(resumed.status, 0, resumed.stderr)
+
+  const summary = report(dir)
+
+  assert.equal(summary.matchedPairs, 2)
+  assert.equal(summary.attempts.A.calls, 2)
+  assert.equal(summary.attempts.B.failed, 1)
+  assert.equal(summary.attempts.B.partialUncached, 11)
+  assert.equal(summary.paired.B.partialUncached, 0)
+})
+
+test('resume skips successful calls and keeps failed attempts out of blind pairs', t => {
+  const { cli, directory, args, root, guide, rules, input, reject, report } = offline(t)
+  const stopped = cli(args, 'yes')
+  const dir = directory(stopped)
 
   assert.match(stopped.stderr, /access failure/)
 
   const manifest = join(dir, 'run.json')
-  const records = () => JSON.parse(readFileSync(manifest, 'utf8')).records
-  const [first, second] = records()
+  const initial = readJson(manifest)
+  const [first, second] = initial.records
 
   assert.equal(first.status, 'complete')
   assert.equal(second.status, 'failed')
-  assert.equal(readFileSync(input, 'utf8'), 'initial')
+  assert.equal(second.totals.uncached, 11)
 
-  const incomplete = cli(['blind', dir])
+  const original = readFileSync(input, 'utf8')
 
-  assert.match(incomplete.stderr, /No complete matched pairs/)
+  assert.equal(original, 'initial')
+  reject(['blind', dir], /No complete matched pairs/)
+
+  const snapshot = report(dir)
+
+  assert.equal(snapshot.matchedPairs, 0)
+  assert.equal(snapshot.attempts.B.failed, 1)
+  assert.equal(snapshot.attempts.B.uncached, 11)
 
   const resume = [...args, '--resume', dir]
 
   writeFileSync(guide, rules + ' changed')
-  assert.match(cli(resume).stderr, /changed/)
+  reject(resume, /changed/)
   writeFileSync(guide, rules)
 
   const resumed = cli(resume)
 
   assert.equal(resumed.status, 0, resumed.stderr)
 
-  const rows = records()
+  const batch = readJson(manifest)
+  const rows = batch.records
+  const order = rows.map((row: { variant: string }) => row.variant)
 
   assert.equal(rows.length, 5)
   assert.deepEqual(rows[0], first)
   assert.deepEqual(rows[1], second)
-  assert.deepEqual(rows.map((row: { variant: string }) => row.variant), ['A', 'B', 'B', 'B', 'A'])
+  assert.equal(rows[2].failedCommands, 1)
+  assert.deepEqual(order, ['A', 'B', 'B', 'B', 'A'])
 
   const exported = cli(['blind', dir])
   const file = /Answers: 4 (.+)/.exec(exported.stdout)?.[1]
@@ -504,13 +884,74 @@ test('resume skips successful calls and keeps failed attempts out of blind pairs
   const answers = readFileSync(file, 'utf8')
 
   assert.doesNotMatch(answers, /variant|secret|digest|elapsed|medium/)
-  assert.equal(JSON.parse(answers).length, 4)
 
-  const batch = JSON.parse(readFileSync(manifest, 'utf8'))
+  const entries = JSON.parse(answers)
+
+  assert.equal(entries.length, 4)
+
+  const grades = join(root, 'grades.json')
+
+  const votes = [
+    {
+      key: rows[0].name,
+      verdict: 'fail'
+    },
+    {
+      key: rows[2].name,
+      verdict: 'pass'
+    },
+    {
+      key: rows[3].name,
+      verdict: 'pass'
+    }
+  ]
+
+  writeJson(grades, votes)
+
+  const summary = report(dir, grades)
+
+  assert.equal(summary.attempts.B.uncached, 33)
+  assert.equal(summary.paired.B.uncached, 22)
+  assert.equal(summary.paired.B.withCommandErrors, 2)
+  assert.equal(summary.matchedPairs, 2)
+  assert.equal(summary.tasks.length, 1)
+  assert.equal(summary.tasks[0].outcomes.bOnly, 1)
+  assert.equal(summary.tasks[0].outcomes.unverified, 1)
+
+  assert.deepEqual(summary.tasks[0].uncachedDelta, {
+    min: 3,
+    median: 3,
+    max: 3
+  })
+
+  writeJson(grades, [...votes, votes[0]])
+  reject(['report', dir, grades], /Duplicate/)
+
+  writeJson(grades, [{
+    key: second.name,
+    verdict: 'fail'
+  }])
+
+  reject(['report', dir, grades], /Unknown/)
+
+  writeJson(grades, [{
+    key: first.name,
+    verdict: 'ok'
+  }])
+
+  reject(['report', dir, grades], /verdict/)
 
   batch.records[0].verification = 'unverified'
-  batch.records[3].failedCommands = 1
+  batch.records[0].sessions = [{
+    id: 'child',
+    parent: 'one'
+  }]
+  batch.records[3].verification = 'mismatch'
 
-  writeFileSync(manifest, JSON.stringify(batch))
-  assert.match(cli(['blind', dir]).stderr, /No complete matched pairs/)
+  writeJson(manifest, batch)
+  reject(['blind', dir], /No complete matched pairs/)
+
+  const incomplete = report(dir)
+
+  assert.equal(incomplete.attempts.A.helpers, 1)
 })

@@ -22,23 +22,27 @@ function* events(source: string) {
   for (const line of source.trim().split('\n')) yield JSON.parse(line)
 }
 
-function findGuides(output: string, guides: Asset[], reads: Set<string>) {
+interface Guide {
+  name: string;
+  body: string;
+}
+
+function findGuides(output: string, guides: Guide[], reads: Set<string>) {
+  if (!guides.length || !output) return
+
   const text = output.replaceAll('\r\n', '\n')
 
-  for (const guide of guides) {
-    const body = guide.content.toString().replaceAll('\r\n', '\n').trim()
-
-    if (body && text.includes(body)) reads.add(guide.name)
-  }
+  for (const { name, body } of guides) if (body && text.includes(body)) reads.add(name)
 }
 
 // The final answer and counters must belong to the same single turn.
-function parse(source: string, tools: boolean, guides: Asset[] = []) {
+function parse(source: string, tools: boolean, guides: Guide[] = []) {
   let thread: string | undefined
   let started = false
   let answer = ''
   let usage: Usage | undefined
   let failedCommands = 0
+  let refused = 0
   const helpers = new Set<string>()
   const reads = new Set<string>()
 
@@ -56,7 +60,7 @@ function parse(source: string, tools: boolean, guides: Asset[] = []) {
 
       usage = event.usage
     } else if (event.type === 'item.completed' && item.type === 'agent_message') {
-      if (item.phase === 'final_answer') answer = item.text
+      if (item.phase === 'final_answer' && item.delivery !== 'async') answer = item.text
     } else if (tools && event.type === 'item.started') {
       continue
     } else if (tools && event.type === 'item.completed' && item.type !== 'error') {
@@ -67,7 +71,11 @@ function parse(source: string, tools: boolean, guides: Asset[] = []) {
       }
 
       if (item.type === 'collab_tool_call' && item.tool === 'spawn_agent') {
-        for (const id of item.receiver_thread_ids) helpers.add(id)
+        const recipients = item.receiver_thread_ids ?? []
+
+        if (item.status === 'failed' && !recipients.length) refused++
+
+        for (const id of recipients) helpers.add(id)
       }
     } else {
       throw new Error('Unexpected event or tool use. Inspect the local trace')
@@ -81,6 +89,7 @@ function parse(source: string, tools: boolean, guides: Asset[] = []) {
     usage,
     thread,
     helpers,
+    refused,
     failedCommands,
     reads
   }
@@ -100,21 +109,44 @@ interface Setting {
   effort?: string;
 }
 
-function session(path: string, guides: Asset[]) {
+interface Launch extends Setting {
+  path?: string;
+}
+
+function session(path: string, guides: Guide[]) {
   const source = readFileSync(path, 'utf8')
   const reads = new Set<string>()
   const settings: Setting[] = []
+  const launches: Launch[] = []
   let id: string | undefined
   let parent: string | undefined
+  let agent: string | undefined
   let usage: Usage | undefined
   const failures = new Set<string | symbol>()
   let aborted = false
   let complete = false
+  let started = false
+  let start = 0
+  let snapshot: Usage | undefined
 
   for (const { type, payload } of events(source)) {
     if (type === 'session_meta') {
+      const spawn = payload.source?.subagent?.thread_spawn
+
       id = payload.id
-      parent = payload.source?.subagent?.thread_spawn?.parent_thread_id
+      parent = payload.parent_thread_id ?? spawn?.parent_thread_id
+      agent = payload.agent_path ?? spawn?.agent_path
+    }
+
+    if (type === 'response_item' && payload.type === 'function_call' && payload.name === 'spawn_agent') {
+      const request = JSON.parse(payload.arguments)
+      const path = request.task_name ? `${agent ?? '/root'}/${request.task_name}` : undefined
+
+      launches.push({
+        path,
+        model: request.model,
+        effort: request.reasoning_effort
+      })
     }
 
     if (type === 'turn_context') settings.push({
@@ -122,12 +154,28 @@ function session(path: string, guides: Asset[]) {
       effort: payload.effort
     })
 
-    if (payload.type === 'token_count' && payload.info) usage = payload.info.total_token_usage
+    if (payload.type === 'token_count' && payload.info) snapshot = payload.info.total_token_usage
 
     if (type === 'event_msg') {
-      if (payload.type === 'task_started') complete = false
+      if (payload.type === 'task_started') {
+        if (started) aborted = true
 
-      if (payload.type === 'task_complete') complete = true
+        started = true
+        start = settings.length
+        complete = false
+        snapshot = undefined
+      }
+
+      if (payload.type === 'task_complete') {
+        // A follow-up cannot borrow settings or counters from the previous turn.
+        if (settings.length === start || !snapshot || !valid(snapshot)) aborted = true
+
+        usage = snapshot
+        snapshot = undefined
+        start = settings.length
+        started = false
+        complete = true
+      }
 
       if (payload.type === 'turn_aborted' || payload.type === 'turn_failed' || payload.type === 'error') aborted = true
 
@@ -142,6 +190,8 @@ function session(path: string, guides: Asset[]) {
       }
     }
 
+    if (!guides.length) continue
+
     if (typeof payload.output === 'string') findGuides(payload.output, guides, reads)
 
     if (Array.isArray(payload.output)) {
@@ -154,7 +204,9 @@ function session(path: string, guides: Asset[]) {
   return {
     id,
     parent,
-    complete: complete && !aborted,
+    agent,
+    launches,
+    complete: complete && !aborted && settings.length === start,
     failedCommands: failures.size,
     settings,
     usage,
@@ -162,12 +214,84 @@ function session(path: string, guides: Asset[]) {
   }
 }
 
-export function inspect(source: string, home: string, assets: Asset[], tools: boolean, model: string, effort: string) {
-  const guides = assets.filter(file => file.name.endsWith('/SKILL.md'))
+// After a failed call, count only the last valid snapshot for each session.
+function recover(source: string, costs: Map<string, number>) {
+  let id: string | undefined
+  let tokens: number | undefined
+  let ended = false
+
+  try {
+    for (const event of events(source)) {
+      if (event.type === 'session_meta' || event.type === 'thread.started') {
+        if (id) return
+
+        id = event.thread_id ?? event.payload?.id
+      }
+
+      const end = event.type === 'turn.completed'
+
+      if (end && ended) return
+
+      if (end) ended = true
+
+      if (!end && event.payload?.type !== 'token_count') continue
+
+      const usage = end ? event.usage : event.payload.info?.total_token_usage
+
+      if (!valid(usage) || usage.cached_input_tokens === undefined) continue
+
+      tokens = usage.input_tokens - usage.cached_input_tokens + usage.output_tokens
+    }
+  } catch (issue) {
+    // A cut-off last line does not invalidate earlier snapshots.
+    if (!(issue instanceof SyntaxError)) throw issue
+  }
+
+  if (id && tokens !== undefined) costs.set(id, tokens)
+}
+
+export function partialUsage(home: string, output: string, folder = 'sessions') {
+  const root = join(home, folder)
+  const files = globSync('**/rollout-*.jsonl', { cwd: root })
+  const costs = new Map<string, number>()
+
+  for (const file of files) {
+    const path = join(root, file)
+    const source = readFileSync(path, 'utf8')
+
+    recover(source, costs)
+  }
+
+  recover(output, costs)
+
+  if (!costs.size) return
+
+  let total = 0
+
+  for (const tokens of costs.values()) total += tokens
+
+  return total
+}
+
+export function inspect(source: string, home: string, assets: Asset[], tools: boolean, model: string, effort: string, folder = 'sessions') {
+  const guides = []
+
+  for (const { name, content } of assets) {
+    if (!name.endsWith('/SKILL.md') && !/\/references\/.*\.md$/.test(name)) continue
+
+    const body = content.toString().replaceAll('\r\n', '\n').trim()
+
+    guides.push({
+      name,
+      body
+    })
+  }
+
   const turn = parse(source, tools, guides)
-  const files = globSync('sessions/**/rollout-*.jsonl', { cwd: home })
+  const root = join(home, folder)
+  const files = globSync('**/rollout-*.jsonl', { cwd: root })
   const sessions = []
-  const parents = new Map<string, string | undefined>()
+  const byId = new Map<string, ReturnType<typeof session>>()
   let input = 0
   let output = 0
   let cached = 0
@@ -175,10 +299,10 @@ export function inspect(source: string, home: string, assets: Asset[], tools: bo
   let missing = false
 
   for (const file of files) {
-    const path = join(home, file)
+    const path = join(root, file)
     const trace = session(path, guides)
 
-    if (!trace.id || parents.has(trace.id)) throw new Error('Ambiguous session ID')
+    if (!trace.id || byId.has(trace.id)) throw new Error('Ambiguous session ID')
 
     if (trace.id === turn.thread) {
       for (const name of trace.reads) turn.reads.add(name)
@@ -189,15 +313,8 @@ export function inspect(source: string, home: string, assets: Asset[], tools: bo
       turn.failedCommands = Math.max(turn.failedCommands, trace.failedCommands)
     }
 
-    parents.set(trace.id, trace.parent)
+    byId.set(trace.id, trace)
     sessions.push(trace)
-
-    if (!trace.complete || !trace.settings.length) missing = true
-
-    for (const setting of trace.settings) {
-      if (!setting.model || !setting.effort) missing = true
-      else if (setting.model !== model || setting.effort !== effort) mismatch = true
-    }
 
     // Each session reports cumulative usage. Count only its last snapshot.
     const usage = trace.usage
@@ -218,16 +335,50 @@ export function inspect(source: string, home: string, assets: Asset[], tools: bo
     else cached += usage.cached_input_tokens
   }
 
-  if (!turn.thread || !parents.has(turn.thread) || parents.get(turn.thread)) missing = true
+  if (!turn.thread || !byId.has(turn.thread) || byId.get(turn.thread)?.parent) missing = true
 
-  for (const id of turn.helpers) if (parents.get(id) !== turn.thread) missing = true
+  for (const id of turn.helpers) if (byId.get(id)?.parent !== turn.thread) missing = true
 
-  for (const id of parents.keys()) {
-    let root: string | undefined = id
+  for (const trace of sessions) {
+    if (!trace.complete || !trace.settings.length) missing = true
 
-    for (let i = 0; root && i < parents.size && root !== turn.thread; i++) root = parents.get(root)
+    let refused = trace.id === turn.thread ? turn.refused : 0
 
-    if (root !== turn.thread) missing = true
+    for (const launch of trace.launches) {
+      const children = sessions.filter(child => child.parent === trace.id && child.agent && child.agent === launch.path)
+
+      if (!children.length && refused) refused--
+      else if (children.length !== 1) missing = true
+    }
+
+    // Follow this helper's own launch chain. A specialist may use a different effort.
+    let node = trace
+    let expectedModel: string | undefined
+    let expectedEffort: string | undefined
+
+    for (let i = 0; node.parent && i < byId.size; i++) {
+      const parent = byId.get(node.parent)
+
+      if (!parent) break
+
+      const requests = parent.launches.filter(request => request.path && request.path === node.agent)
+
+      if (requests.length !== 1) break
+
+      expectedModel ??= requests[0].model
+      expectedEffort ??= requests[0].effort
+      node = parent
+    }
+
+    if (node.id !== turn.thread) {
+      missing = true
+      continue
+    }
+
+    for (const setting of trace.settings) {
+      if (!setting.model || !setting.effort) missing = true
+      else if (setting.model !== (expectedModel ?? model) || setting.effort !== (expectedEffort ?? effort)) mismatch = true
+    }
   }
 
   const verification = mismatch ? 'mismatch' : missing ? 'unverified' : 'matched'

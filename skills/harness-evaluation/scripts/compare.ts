@@ -16,38 +16,23 @@ import {
 
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
-import { inspect } from './evidence.ts'
+import { inspect, partialUsage } from './evidence.ts'
 import { prepare, type Mode } from './inputs.ts'
+import { paired, report, type Attempt, type Batch } from './report.ts'
 
 export { prepare }
 export { result } from './evidence.ts'
 
 type Trial = ReturnType<typeof prepare>[number]
-type Evidence = Omit<ReturnType<typeof inspect>, 'answer'>
 
 interface FileInput {
   name: string;
   content: string | Buffer;
 }
 
-interface Attempt extends Partial<Evidence> {
-  id: string;
-  repeat: number;
-  variant: string;
-  name: string;
-  digest: string;
-  status: 'running' | 'failed' | 'complete';
-  elapsedMs?: number;
-  error?: string;
-}
-
-interface Batch {
-  version: string;
-  flags: string[];
-  mode: Mode;
-  fingerprint: string;
-  calls: number;
-  records: Attempt[];
+interface Settings {
+  model: string;
+  effort: string;
 }
 
 const temp = process.platform === 'darwin' ? '/tmp' : tmpdir()
@@ -112,16 +97,16 @@ function launch(flags: string[], input: string, cwd: string, env: NodeJS.Process
       timeout: 180_000
     })
 
-    if (child.error) throw child.error
+    if (child.error) return child.error
 
-    if (child.status !== 0) throw new Error(`Codex failed (${child.signal ?? child.status})`)
+    if (child.status !== 0) return new Error(`Codex failed (${child.signal ?? child.status})`)
   } finally {
     closeSync(stdout)
     closeSync(stderr)
   }
 }
 
-function execute(directory: string, attempt: Attempt, trial: Trial, side: number, batch: Batch, model: string, effort: string) {
+function execute(directory: string, attempt: Attempt, trial: Trial, side: number, batch: Batch, settings: Settings) {
   const prefix = join(directory, attempt.name)
   const folder = join(temp, 'trial-')
   const home = mkdtempSync(folder)
@@ -141,20 +126,27 @@ function execute(directory: string, attempt: Attempt, trial: Trial, side: number
     if (existsSync(auth)) symlinkSync(auth, link, 'file')
 
     const env = environment(home, config)
-
-    launch(batch.flags, trial.pair[side], cwd, env, prefix)
-
+    const flags = side === 1 && batch.flagsB ? batch.flagsB : batch.flags
+    const error = launch(flags, trial.pair[side], cwd, env, prefix)
     const diagnostics = readFileSync(prefix + '.stderr', 'utf8')
+    const denied = /approval request failed|permission denied|operation not permitted/i.test(diagnostics)
+    const failure = error ?? (denied ? new Error('Codex reported an access failure') : undefined)
+    const events = readFileSync(prefix + '.jsonl', 'utf8')
 
-    if (/approval request failed|permission denied|operation not permitted/i.test(diagnostics)) {
-      throw new Error('Codex reported an access failure')
+    // Even a failed call can have a complete usage record.
+    try {
+      const { answer, ...evidence } = inspect(events, config, assets, batch.mode !== 'text', settings.model, settings.effort)
+
+      Object.assign(attempt, evidence)
+
+      if (!failure) writeFileSync(prefix + '.txt', answer)
+    } catch (issue) {
+      throw failure ?? issue
+    } finally {
+      if (!attempt.totals) attempt.partialUncached = partialUsage(config, events)
     }
 
-    const events = readFileSync(prefix + '.jsonl', 'utf8')
-    const { answer, ...evidence } = inspect(events, config, assets, batch.mode !== 'text', model, effort)
-
-    Object.assign(attempt, evidence)
-    writeFileSync(prefix + '.txt', answer)
+    if (failure) throw failure
   } finally {
     rmSync(link, { force: true })
 
@@ -183,7 +175,60 @@ function save(manifest: string, batch: Batch) {
   renameSync(temporary, manifest)
 }
 
-function run(directory: string, batch: Batch, trials: Trial[], repeats: number, model: string, effort: string) {
+function load(manifest: string) {
+  const data = readFileSync(manifest, 'utf8')
+  const batch = JSON.parse(data) as Batch
+
+  // Older batches accepted interim replies and checked helpers against the main agent.
+  const directory = dirname(manifest)
+  const index = batch.flags.indexOf('--model')
+  const model = index < 0 ? undefined : batch.flags[index + 1]
+  const setting = batch.flags.find(flag => flag.startsWith('model_reasoning_effort='))
+  const effort = /^model_reasoning_effort="([^"]+)"$/.exec(setting ?? '')?.[1]
+
+  for (const row of batch.records) {
+    const recheck = !batch.comparison && row.status === 'complete'
+    const missing = !row.totals && row.partialUncached === undefined
+
+    if (!recheck && !missing) continue
+
+    if (recheck) row.verification = 'unverified'
+
+    // Keep an old total as partial until every session is accounted for.
+    const recorded = row.totals
+
+    if (recorded) {
+      row.partialUncached = recorded.uncached
+      delete row.totals
+    }
+
+    const path = join(directory, row.name + '.jsonl')
+    const folder = row.name + '.sessions'
+
+    try {
+      const source = existsSync(path) ? readFileSync(path, 'utf8') : ''
+
+      if (missing) row.partialUncached = partialUsage(directory, source, folder)
+
+      if (!recorded || !model || !effort || !source) continue
+
+      const result = inspect(source, directory, [], batch.mode !== 'text', model, effort, folder)
+
+      row.verification = result.verification
+
+      if (result.totals) {
+        row.totals = result.totals
+        delete row.partialUncached
+      }
+    } catch (issue) {
+      row.error ??= String(issue)
+    }
+  }
+
+  return batch
+}
+
+function run(directory: string, batch: Batch, trials: Trial[], repeats: number, settings: Settings[]) {
   const manifest = join(directory, 'run.json')
   const lock = join(directory, 'running')
 
@@ -191,8 +236,7 @@ function run(directory: string, batch: Batch, trials: Trial[], repeats: number, 
 
   try {
     if (existsSync(manifest)) {
-      const data = readFileSync(manifest, 'utf8')
-      const previous: Batch = JSON.parse(data)
+      const previous = load(manifest)
 
       if (previous.fingerprint !== batch.fingerprint) throw new Error('Inputs, settings or Codex version changed')
 
@@ -237,7 +281,7 @@ function run(directory: string, batch: Batch, trials: Trial[], repeats: number, 
           const start = Date.now()
 
           try {
-            execute(directory, attempt, trial, side, batch, model, effort)
+            execute(directory, attempt, trial, side, batch, settings[side])
 
             attempt.status = 'complete'
           } catch (error) {
@@ -259,28 +303,38 @@ function run(directory: string, batch: Batch, trials: Trial[], repeats: number, 
   }
 }
 
-function blind(directory: string) {
+function results(directory: string, blind: boolean, grades?: string) {
   const manifest = join(directory, 'run.json')
-  const contents = readFileSync(manifest, 'utf8')
-  const { records, calls } = JSON.parse(contents) as Batch
-  const ready = records.filter(record => record.status === 'complete' && record.verification === 'matched' && record.failedCommands === 0)
-  const paired = ready.filter(row => ready.some(other => other.id === row.id && other.repeat === row.repeat && other.variant !== row.variant))
+  const batch = load(manifest)
+  const pairs = paired(batch.records)
+  const summary = report(batch, pairs, grades)
+
+  if (!blind) {
+    const json = JSON.stringify(summary, null, 2)
+
+    console.log(json)
+
+    return
+  }
+
+  if (!pairs.length) throw new Error('No complete matched pairs. Run report to check attempts')
+
   const answers = []
 
-  for (const row of paired) {
-    const path = join(directory, row.name + '.txt')
-    const answer = readFileSync(path, 'utf8')
+  for (const { A, B } of pairs) {
+    for (const row of [A, B]) {
+      const path = join(directory, row.name + '.txt')
+      const answer = readFileSync(path, 'utf8')
 
-    answers.push({
-      id: row.id,
-      key: row.name,
-      answer
-    })
+      answers.push({
+        id: row.id,
+        key: row.name,
+        answer
+      })
+    }
   }
 
   answers.sort((a, b) => a.key.localeCompare(b.key))
-
-  if (!answers.length) throw new Error('No complete matched pairs without command failures')
 
   const prefix = join(temp, 'blind-')
   const folder = mkdtempSync(prefix)
@@ -288,24 +342,10 @@ function blind(directory: string) {
   const json = JSON.stringify(answers, null, 2)
 
   writeFileSync(path, json)
-  console.log('Exported pairs:', paired.length / 2, 'of', calls / 2)
+  console.log('Exported pairs:', pairs.length, 'of', summary.plannedPairs)
 
-  for (const variant of ['A', 'B']) {
-    let ms = 0
-    let tokens = 0
-    let helpers = 0
-
-    for (const row of paired) {
-      if (row.variant !== variant) continue
-
-      if (row.elapsedMs === undefined || !row.totals || !row.sessions) throw new Error('Missing metrics')
-
-      ms += row.elapsedMs
-      tokens += row.totals.uncached
-      helpers += row.sessions.length - 1
-    }
-
-    console.log(variant, ms, 'ms', tokens, 'uncached tokens', helpers, 'helpers')
+  for (const [variant, totals] of Object.entries(summary.paired)) {
+    console.log(variant, totals.elapsedMs, 'ms', totals.uncached, 'uncached tokens', totals.helpers, 'helpers', totals.withCommandErrors, 'runs with command errors')
   }
 
   console.log('Answers:', answers.length, path)
@@ -315,45 +355,80 @@ function main() {
   const args = process.argv.slice(2)
   const command = args.shift()
 
-  if (command === 'blind' && args.length === 1) return blind(args[0])
+  if (command === 'blind' && args.length === 1) return results(args[0], true)
 
-  let resume: string | undefined
-
-  if (args.includes('--resume')) {
-    if (args.at(-2) !== '--resume' || !args.at(-1)) throw new Error('Provide a results directory after --resume')
-
-    resume = args.pop()
-
-    args.pop()
-  }
-
-  let mode: Mode = 'text'
-
-  if (args.at(-1) === '--skills' || args.at(-1) === '--edit') {
-    mode = args.pop() === '--skills' ? 'skills' : 'edit'
-  }
+  if (command === 'report' && (args.length === 1 || args.length === 2)) return results(args[0], false, args[1])
 
   const plan = command === 'plan'
+  const usage = 'Use plan|run SUITE IDS REPEATS A B [MODEL EFFORT] [--b MODEL EFFORT | --aa] [--skills|--edit] [--resume DIR] or blind DIR or report DIR [GRADES]'
 
-  if (!(plan && args.length === 5 && !resume || command === 'run' && args.length === 7)) {
-    throw new Error('Use plan|run SUITE IDS REPEATS A B [MODEL EFFORT] [--skills|--edit] [--resume DIR] or blind DIR')
+  if (!(plan || command === 'run') || args.length < 5) throw new Error(usage)
+
+  const [suite, cases, count, a, b] = args.splice(0, 5)
+  let mode: Mode = 'text'
+  let resume: string | undefined
+  let calibration = false
+  let first: Settings | undefined
+  let second: Settings | undefined
+
+  if (args.length && !args[0].startsWith('--')) {
+    const [model, effort] = args.splice(0, 2)
+
+    first = {
+      model,
+      effort
+    }
   }
 
-  const [suite, cases, count, a, b, model, effort] = args
+  while (args.length) {
+    const flag = args.shift()
+
+    if ((flag === '--edit' || flag === '--skills') && mode === 'text') {
+      mode = flag === '--edit' ? 'edit' : 'skills'
+    } else if (flag === '--resume' && !plan && !resume && args[0] && !args[0].startsWith('--')) {
+      resume = args.shift()
+    } else if (flag === '--aa' && !calibration) {
+      calibration = true
+    } else if (flag === '--b' && first && !second) {
+      const [model, effort] = args.splice(0, 2)
+
+      second = {
+        model,
+        effort
+      }
+    } else {
+      throw new Error(usage)
+    }
+  }
+
+  if (calibration && second) throw new Error('A/A requires the same settings on both sides')
+
+  if (!plan && !first) throw new Error(usage)
+
+  const flags = first && runFlags(first.model, first.effort, mode)
+  const flagsB = second && runFlags(second.model, second.effort, mode)
+  const changed = second && (second.model !== first?.model || second.effort !== first?.effort)
+  const kind = calibration ? 'aa' : changed ? 'settings' : 'setup'
   const ids = cases.split(',')
   const repeats = Number(count)
-  const trials = prepare(suite, ids, repeats, [a, b], mode)
+  const trials = prepare(suite, ids, repeats, [a, b], mode, kind)
   const calls = trials.length * repeats * 2
 
   if (!Number.isSafeInteger(calls)) throw new Error('Too many calls')
 
-  console.log('Codex calls:', calls)
-
-  if (plan) return
-
-  const flags = runFlags(model, effort, mode)
-  const version = execFileSync('codex', ['--version'], { encoding: 'utf8' }).trim()
   const setups = trials[0].setups.map(item => item.digest)
+  const comparison = changed && setups[0] !== setups[1] ? 'combined' : kind
+  const other = second ?? first
+
+  console.log('Codex calls:', calls, 'mode:', mode, 'comparison:', comparison)
+
+  if (first && other) console.log('A:', first.model, first.effort, 'B:', other.model, other.effort)
+
+  if (comparison === 'combined') console.warn('Both setup and settings differ. Only compare the combined result.')
+
+  if (plan || !flags || !first || !other) return
+
+  const version = execFileSync('codex', ['--version'], { encoding: 'utf8' }).trim()
 
   const casesHash = trials.map(({ id, pair, files }) => ({
     id,
@@ -361,7 +436,8 @@ function main() {
     files
   }))
 
-  const fingerprint = digest([version, flags, mode, repeats, setups, casesHash])
+  const options = flagsB ? [flags, flagsB] : flags
+  const fingerprint = digest([version, options, mode, repeats, setups, casesHash])
   const prefix = join(temp, 'harness-evaluation-')
   const directory = resume ? resolve(resume) : mkdtempSync(prefix)
 
@@ -369,14 +445,18 @@ function main() {
 
   console.log('Private results:', directory)
 
-  run(directory, {
+  const batch: Batch = {
     version,
     flags,
+    flagsB,
+    comparison,
     mode,
     fingerprint,
     calls,
     records: []
-  }, trials, repeats, model, effort)
+  }
+
+  run(directory, batch, trials, repeats, [first, other])
 }
 
 if (import.meta.main) main()

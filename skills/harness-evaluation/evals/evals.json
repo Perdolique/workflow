@@ -19,7 +19,8 @@
       "expected_output": "A test of actual discovery with the answer key out of reach.",
       "expectations": [
         "Explains what pasted guidance measures and uses real discovery with no explicit skill hint.",
-        "Tests matching and near-miss requests and checks loading evidence.",
+        "Tests matching and near-miss requests with competing skills installed and checks loading evidence.",
+        "Separates selection from following the instructions and solving the task.",
         "Separates installed inputs from evaluator data and avoids claiming that a read-only directory hides answers."
       ]
     },
@@ -56,6 +57,29 @@
         "Rejects attribution because tasks, starting state and effort differ.",
         "Replays identical inputs and starting state with one model and effort for guidance, then varies only effort.",
         "Distinguishes requested settings from verified execution and limits conclusions accordingly."
+      ]
+    },
+    {
+      "id": "helper-settings",
+      "prompt": "The lead ran M at medium effort and asked a reviewer for N at high effort. The reviewer log shows N at high. A second helper had no explicit settings and ran N at high too. We changed the defaults last week and only have today's config. Should we drop this run because the helpers differ from the lead? How should we account for it?",
+      "files": [],
+      "expected_output": "A decision for each helper and a clear limit on using the run in a controlled comparison.",
+      "expectations": [
+        "Checks the reviewer's settings against the explicit request and accepts the intended difference.",
+        "Keeps the second helper's observed settings separate from its unknown launch defaults.",
+        "Keeps the attempt and its costs, separating it from verified pairs until the missing evidence is available."
+      ]
+    },
+    {
+      "id": "command-evidence",
+      "prompt": "We compared two coding setups on the same bug. A added a test that passed. B ran a new test on the original code (exit 1), fixed the bug and ran it again (exit 0). Both submitted patches. An earlier B attempt timed out at login. Our report keeps only runs where every command succeeded. How would you score this case and decide if a larger comparison is worth running? Advice only.",
+      "files": [],
+      "expected_output": "A fair comparison of both patches with a separate record of failed attempts and a check that the measure can detect useful differences.",
+      "expectations": [
+        "Keeps both completed patches for grading and checks why the first test failed.",
+        "Checks both tests against the original and fixed behaviour with the same executable checks.",
+        "Reports the login timeout and its available cost separately from task quality.",
+        "Checks the grading method or estimates natural variation before spending more."
       ]
     }
   ]
