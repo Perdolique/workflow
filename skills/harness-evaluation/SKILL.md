@@ -17,6 +17,7 @@ Keep raw sessions, traces, private inputs, individual answers, hidden tests and 
 4. Check sample records against the originals across formats and group boundaries. Remove duplicates within and across samples. Keep totals separate if overlap is unknown. Reconcile included, excluded, duplicate and unreadable records. Investigate unknown formats before claiming full coverage. Record the date, coverage, method, versions, measures, results, limits and next check.
 5. Trace the request, available evidence, actions, result and user correction. Check the actual outcome. Separate a missed requirement from a new preference, a tool failure or missing evidence. Count a repeated cause once per task within each group. Keep outcomes that depend on several groups separate. Keep counterexamples.
 6. Rank confirmed problems by impact and frequency among eligible tasks. Give a testable cause, an alternative explanation and a check that could disprove the cause. Session counts alone cannot show what a different setup would do.
+7. Before recommending an instruction change, check why existing guidance failed and whether similar tasks succeeded. Explain why changing the guidance is preferable to leaving it unchanged or addressing the cause elsewhere. Recommend no change when evidence is insufficient.
 
 ## Build
 
