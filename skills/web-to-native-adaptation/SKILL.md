@@ -1,11 +1,11 @@
 ---
 name: web-to-native-adaptation
-description: Use when adapting changes from an existing web app to a native mobile app (Flutter, Swift, Kotlin, etc.) based on it.
+description: Use when bringing web features or changes to a native mobile app, including Flutter, Swift and Kotlin. Skip native-only fixes.
 ---
 
-- Before you start, read the affected web journey, including its API data mapping, and inspect it in a browser with matching data. If the source code and live version differ, agree which one is the reference.
-- Create a matrix of all in-scope states, variants, entry points, actions and return paths. Use it during implementation and final checks, including server updates and restart recovery where state is saved.
-- During implementation, check the logic and visuals of each part. They should closely match the web app.
-- After implementation, check all logic and visuals again. Fix any issues and repeat these checks until the result fully meets all criteria and contains no logic or visuals absent from the web app, except for the native improvements described below.
+# Web to native
 
-Preserve native differences allowed by project rules or agreed with the user. Ask before adding other differences.
+1. Trace the web flow in code, including how it maps data to and from the API. Inspect the flow in a browser with matching data. If code and the live app disagree, confirm which to follow before changing the affected behaviour.
+2. Map each entry point, state and variant to its actions, visible result and return path. Use this map during implementation and for final checks.
+3. Match web behaviour and visuals. Keep native differences allowed by the project or user. Ask before adding others.
+4. Check each part as you go. At the end, compare the whole flow with the agreed reference on the same data. For saved changes, verify the new value on the server, then check it again after restarting the app. Fix mismatches and repeat the final checks until all criteria pass.
