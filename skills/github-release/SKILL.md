@@ -3,170 +3,28 @@ name: github-release
 description: Create or draft GitHub releases from existing tags and repository history. Use this whenever the user asks to publish a GitHub release, create release notes for a new version, mirror previous GitHub releases, release a tag/version, or says they have already released a new package version and need the matching GitHub release.
 ---
 
-# GitHub release workflow
+# GitHub releases
 
-- Write release notes from verified changes and match the style of recent releases.
-- A request to make a GitHub release includes checks, notes, and creation without separate confirmations. Honor explicit limits: return text for notes-only requests and create an unpublished GitHub draft for a draft-release request.
-- Ask when a required fact or decision remains unclear after checking context.
+Return notes in chat for a notes-only request. For a GitHub draft, create an unpublished release. For a release request, prepare the notes and publish without asking again. Ask only about facts or decisions still unclear after checking.
 
-## Required checks
+## Check the target
 
-Start by verifying the release target:
+1. Check the working tree, GitHub repository and tag naming. Leave local files and commits alone. Fetch tags from the right remote. Verify the exact remote tag. Compare the commits behind the local and remote tags, including annotated tags. Check any version file at the target tag, even when HEAD is newer. If the remote tag is missing or the commits differ, resolve this with the user before creation.
+2. Check for an existing release with `gh release view TAG`, including drafts. Run `gh release list --limit 20 --json tagName,name,isDraft,isPrerelease,isLatest,publishedAt` once. Reuse it to check the latest stable release, drafts and prerelease names. Read more history if needed. If a release exists or creation reports a duplicate, inspect its state and body and report whether it matches. Only update on request. Still provide requested notes in chat.
+3. Use the user's comparison base if given. Otherwise use the project's explicit base or find the predecessor in the target's history and release line. If comparing tags, verify both on the same remote. Separately, use version order, the active line and project policy to decide whether to mark the target as latest. When backfilling v1.5 after v2.0, use its own predecessor and keep v2.0 latest unless instructed otherwise.
 
-```sh
-git status --short --branch
-gh repo view --json nameWithOwner -q .nameWithOwner
-git fetch --tags origin
-git tag --list '<target-tag>'
-git ls-remote --tags origin '<target-tag>'
-```
+## Write the notes
 
-If the project has a machine-readable version file, inspect it too. Examples:
+- Read the two most recent stable release bodies, or all if fewer. Match their style. Keep notes short and specific. Use nested bullets when helpful. Use English for the title and notes.
+- Review commits in `base..target` and the actual file changes with `git diff base target`. Check GitHub's comparison as needed. For a first release without a base, inspect the target tree and history including the first commit.
+- Check any supplied draft against these changes. Describe changes that reached the target. Drop reverted work, noise and bullets that only repeat the release version. Include reasons, breaking changes and migration steps only with evidence.
+- When a base exists, compare manifests and lockfiles. Under `## Dependency updates`, list each clear change as `` `package-name`: `old-version` -> `new-version` ``, including `` `packageManager`: `pnpm@old` -> `pnpm@new` ``. Keep declared ranges distinct from resolved versions.
+- Keep only useful sections. With a base, link to the full changelog for the compared tags.
 
-```sh
-node -p "require('./package.json').version"
-cargo metadata --no-deps --format-version 1
-```
+## Create and verify
 
-- If the working tree is dirty, do not edit or commit anything as part of release creation unless the user explicitly asks for that separate work. A GitHub release should normally be created from an existing tag.
-- If the project version is `1.2.3`, the release tag is usually `v1.2.3`, but verify the repository's existing tag naming convention before assuming the `v` prefix.
-- After checking the repository's tag convention, use the verified tag name as `<target-tag>` in later commands. Stop and ask the user before publishing if the target tag does not exist on the remote.
-
-## Inspect existing GitHub releases
-
-Before drafting or creating a release, inspect existing GitHub releases. Identify the latest stable release, prerelease naming patterns, and any release for the target tag.
-Read the release list once in JSON. Reuse it to check which releases are latest, drafts, or prereleases:
-
-```sh
-gh release list --limit 20 \
-  --json tagName,name,isDraft,isPrerelease,isLatest,publishedAt
-```
-
-- Use an explicit comparison base supplied by the user. Otherwise, choose the predecessor from the target's tag history and release line. Read more history if the first page does not establish it.
-- Decide separately whether the target should become latest. Check version order and the project's active release line. Resolve unclear release-line choices before publication.
-
-For example, when adding a missing v1.5 release after v2.0 exists, compare v1.5 with its own predecessor. Keep v2.0 as latest unless the user or an established release policy says otherwise.
-
-## Inspect previous releases
-
-Read at least the latest two stable releases before drafting notes:
-
-```sh
-gh release view <latest-tag> --json tagName,name,isDraft,isPrerelease,publishedAt,targetCommitish,body
-gh release view <previous-tag> --json tagName,name,isDraft,isPrerelease,publishedAt,targetCommitish,body
-```
-
-- Use their structure as guidance, but do not copy text blindly. Common release note shapes include:
-  - `## What's Changed`
-  - `## Summary`, `## Added ...`, `## Dependency updates`, `## Notes`
-- Prefer the simpler shape that fits the actual diff. Include only sections with concrete content.
-- If the repository has fewer than two stable releases, inspect every stable release that exists. For a first release with no predecessor, inspect the target tree and history including the initial commit. Use an explicit comparison base or `--notes-start-tag` when the repository provides one.
-
-## Gather release facts
-
-Compare the verified predecessor tag to the target tag:
-
-```sh
-git log --oneline <previous-tag>..<target-tag>
-git diff --stat <previous-tag>..<target-tag>
-repo=$(gh repo view --json nameWithOwner -q .nameWithOwner)
-gh api "repos/$repo/compare/<previous-tag>...<target-tag>" \
-  --jq '{files: [.files[] | {filename, status}], commits: [.commits[] | {sha: .sha[0:7], message: .commit.message}]}'
-```
-
-- Use the compare output, commits, and changed files as the source of truth.
-- Do not invent motivations, breaking changes, migration notes, or dependency changes. Only include them when the diff, commit body, package files, or previous conversation clearly supports them.
-
-## Dependency updates
-
-When dependency manifests or lockfiles change between tags, list dependency updates explicitly when the old and new versions are clear. Include both old and new versions.
-
-Use this format:
-
-```md
-## Dependency updates
-
-- `package-name`: `old-version` -> `new-version`
-```
-
-Include package manager changes too:
-
-```md
-- `packageManager`: `npm@old` -> `npm@new`
-```
-
-Do not replace the package list with vague wording like "updated dependencies".
-
-## Release notes style
-
-Use English for release titles and release notes.
-
-Keep release notes concise and concrete:
-
-```md
-## What's Changed
-
-- Added the new release-facing feature or configuration change.
-- Removed or replaced outdated behavior when the diff clearly shows it.
-
-## Dependency updates
-
-- `package-name`: `old-version` -> `new-version`
-
-**Full Changelog**: https://github.com/<owner>/<repo>/compare/<previous-tag>...<target-tag>
-```
-
-- Describe only substantive changes between the compared tags. Even if previous releases contain one, do not add a bullet whose only information is the project, package, or workspace version bump represented by the release tag; the title and tag already identify the version.
-- Use nested bullets inside generated release notes when they make the GitHub release easier to read.
-
-## Create the release
-
-- Create the requested release only from the verified remote tag when no release already exists.
-- For an explicit draft request, use the command below with `--draft`, omit the latest flags, and keep the result unpublished. Add `--prerelease` too when the target is a prerelease.
-
-For a published stable release selected to become latest:
-
-```sh
-gh release create <target-tag> \
-  --title <target-tag> \
-  --notes-file <notes-file> \
-  --latest \
-  --verify-tag
-```
-
-For an older or separate-line stable release that should leave the current latest unchanged, use `--latest=false` in place of `--latest`.
-
-Create a prerelease only when the tag itself is a prerelease version such as `v1.2.0-beta.1`, or when the user explicitly asks for a prerelease:
-
-```sh
-gh release create <target-tag> \
-  --title <target-tag> \
-  --notes-file <notes-file> \
-  --prerelease \
-  --verify-tag
-```
-
-- Use a temporary notes file and remove it after the command finishes.
-- Avoid shell variable names that can be read-only in `zsh`, such as `status`. Use names like `release_rc` if command status needs to be preserved.
-
-## Verify the result
-
-After creating the release, verify it:
-
-```sh
-gh release view <target-tag> --json url,name,tagName,isDraft,isPrerelease,publishedAt
-```
-
-- For a draft, verify `isDraft: true` and report the draft URL and tag. For a published release, verify `isDraft: false` and the intended stable or prerelease state.
-- For a published release, read the latest stable tag with `gh release view --json tagName -q .tagName` and check the intended latest state. A prerelease-only repository may have no latest stable release. `isLatest` is available in `gh release list`, not `gh release view` JSON.
-- Report the URL, tag, and draft, stable/latest, or prerelease state.
-
-## If a release already exists
-
-If `gh release create` fails because the release already exists, inspect it:
-
-```sh
-gh release view <target-tag> --json url,name,tagName,isDraft,isPrerelease,body
-```
-
-Then tell the user it already exists and summarize whether it matches the target version. Do not overwrite release notes unless the user asks to update them.
+- Only create a release for a verified remote tag with no existing release. Save the checked notes to a temporary file. Run `gh release create TAG --verify-tag --title TAG --notes-file FILE` with the flags below. Remove the file afterwards. In zsh, avoid read-only variables such as `status`.
+  - Draft: add `--draft` and omit latest flags.
+  - Prerelease tag or explicit prerelease request: add `--prerelease`, including for drafts. Omit latest flags.
+  - Published stable: add `--latest` to make it latest or `--latest=false` to preserve the current latest.
+- Check the tag and both flags against the request with `gh release view TAG --json url,name,tagName,isDraft,isPrerelease,publishedAt`. After publication, compare `gh release view --json tagName` with the expected latest stable tag. A missing latest tag is expected only before the first stable release. Report the URL, tag, actual state and any mismatch.
