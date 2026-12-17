@@ -1,67 +1,23 @@
 # Evaluate instructions
 
-Test behavior, skill selection, or how instructions work together when a wording review cannot give enough confidence.
+Use only the steps needed for the task. Run trials when a text review cannot answer the question.
 
-## Evaluation data
+- Keep trial files outside the repository. Use an independent executor when available. Otherwise, label the review editorial and explain what remains unverified.
+- Preserve valid cases and cover important gaps. Where context matters, test a decision that depends on it and a local task.
+- Compare runs with and without a new skill. Compare updates with the original. To measure one rule, vary only that rule.
+- For research, check which decisions the sources support, what remains open and how the reasoning fits the user's goal. Check whether the agent sought evidence against its preferred option and reported key limits to the user.
 
-Use an existing `evals/evals.json` when available. It contains an `evals` array and identifies the target with `skill_name` for a skill or `instruction_file` for other instructions. Resolve `instruction_file` relative to `evals.json`.
+If the user asks to design or run an experiment and `harness-evaluation` is available, use it for the trial procedure. Otherwise, use the steps below.
 
-Each case contains:
+## Choose cases
 
-- `id`: unique case identifier.
-- `prompt`: realistic task given to the executor.
-- `expected_output`: concise description of success.
-- `files`: input paths relative to the evaluated skill directory, or to the instruction file's directory for other instructions.
-- `expectations`: independently verifiable statements about the result or actions.
+- Reuse `evals/evals.json` when available. Set `skill_name` or an `instruction_file` path relative to that file. In the `evals` array, give each case a unique `id`, a realistic `prompt`, input `files` relative to the target directory, an `expected_output` and separately testable `expectations`.
+- Use observed failures, boundary cases and close alternatives.
+- Check that each expectation can catch a regression. Judge wording or size only when required.
 
-Preserve existing cases unless the intended behavior changes. Add or revise a case only for an important requirement that the current set does not test.
+## Run and assess
 
-## Design useful cases
-
-- Derive cases from the intended behavior, observed failures, and close alternatives that must remain valid.
-- Include ordinary matching tasks, boundary cases, and likely near-misses when testing selection.
-- When wider context is part of the change, include evidence outside the immediate target that changes the correct result, plus a small task that needs only a local check.
-- Make each expectation capable of detecting a regression. Do not grade wording, headings, or file size unless they are the actual contract.
-- Avoid telling the executor the desired solution, suspected failure, or grading expectations.
-
-## Run comparable executions
-
-Use the same case, inputs, model, permissions, and environment for every compared version.
-
-- For a new skill, compare execution with the skill against execution without it.
-- For an update, preserve the original version and compare it against the candidate.
-- To test the effect of one rule, compare versions that differ only in that rule. A comparison that changes several rules supports conclusions about their combined result.
-- Give the executor only the task, input files, applicable instructions, and output location.
-- Capture the final response, produced artifacts, relevant actions, errors, and unavailable evidence.
-- Keep generated evaluation work outside the repository, preferably in a task-specific temporary directory.
-
-Use an independent executor when the environment supports one. Otherwise, label the result as an editorial check. It does not prove behavior.
-
-## Test selection separately
-
-- Test automatic selection through the target agent's real skill discovery mechanism. Include realistic matching prompts and close non-matching prompts.
-- Supplying the skill directly tests instruction following. It does not test automatic selection.
-
-- Limit selection claims to the tested agent, version, configuration, and available skill set. Test other setups before making claims about them.
-
-## Grade from evidence
-
-Give the grader the prompt, expectations, execution record, and output artifacts. Keep the intended verdict hidden.
-
-For every expectation, report:
-
-- `pass` when direct evidence demonstrates the expectation.
-- `fail` when direct evidence contradicts it.
-- `unverified` when the available record cannot establish either result.
-- Evidence identifying the relevant output, artifact, or action; explain what is missing for `unverified`.
-
-- Inspect artifacts directly when possible. An executor's claim that a check passed is not proof.
-- When research quality is in scope, check which decision questions the evidence resolves, whether the executor seeks evidence against its leading option, and whether decisive caveats reach the final user answer. Judge the reasoning against source evidence and the user or business goal; source counts and stated confidence alone do not prove quality.
-- Keep failures with different causes separate. Count each cause once.
-
-## Decide and iterate
-
-- Compare the results, material regressions, unnecessary actions, and execution cost. Prefer the simplest version that meets the requirements and preserves important boundaries.
-
-- Revise instructions only for causes supported by the results. Rerun affected cases after a material correction or an unclear result.
-- Stop when the candidate meets the requirements, remaining differences do not matter, or further progress needs evidence that is unavailable.
+1. Give the executor only the task, inputs, applicable instructions and output location. Keep suspected faults and answers hidden. Use the same case, inputs, model, effort, permissions and environment.
+2. To test selection, use the real client separately. Use matching and similar non-matching requests without naming the skill. Verify loading from traces. Supplying the text tests instruction following only.
+3. Record the answer, artefacts, actions, errors and gaps. Give these to the grader with the prompt and expectations. Hide the intended verdict. Inspect the actual work. For each expectation, cite direct evidence for `pass` or `fail`, or mark it `unverified` and explain what is missing.
+4. Limit claims to the tested setup. Count each cause once. Compare outcomes, regressions, extra actions and cost. Change only what the evidence supports. Rerun affected cases after material fixes or unclear results. Prefer the simplest version that meets the goal. Stop when the goal is met, differences no longer matter or more evidence is unavailable.
