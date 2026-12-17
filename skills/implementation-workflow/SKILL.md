@@ -19,7 +19,8 @@ Work directly on small tasks. Use phases or subagents when complexity, risk or t
 - Before planning or editing each area, find and read the relevant global and project instructions and skills, including nested `AGENTS.md` files and required references. Identify the rules for the affected files.
 - Inspect the working tree, current diff, relevant briefs, surrounding code and patterns, tests, decisions, and experiment records. Confirm the result, constraints, non-goals, affected areas, and verification needs before choosing an approach.
 - Apply `typescript-conventions` to TypeScript, `vue-components` to Vue, `web-interface-conventions` to web UI changes, and `drizzle-orm` to Drizzle queries as relevant.
-- Use `repository-updater` for updates to existing dependencies, tools, runtimes or infrastructure, including checks and reports. Skip it for new package setup alone. Use `cost-aware-development` before choices with material cost or allowance impact when its supported providers apply.
+- Use `repository-updater` for updates to existing dependencies, tools, runtimes or infrastructure, including checks and reports. Skip it for new package setup alone.
+- Use `cost-aware-development` before changing metered usage, charges or plan requirements on Cloudflare, Neon, GitHub Actions or HIBP. Check for extra work per request, user action or background run even when volume is unknown.
 - Use `markdownlint` for Markdown lint configuration or problems.
 - Use `performance-optimisation` when planning or changing code that runs in the product or its tooling. Include settings that affect resource use.
 
