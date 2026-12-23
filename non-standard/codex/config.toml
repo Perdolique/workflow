@@ -25,12 +25,12 @@ nickname_candidates = ["F12_", "tyfe", "lupusprocella", "FRA3A", "fIashenergy67"
 
 [features]
 agent_message_board = true
-analytics_plan_history = true
 code_mode = true
 code_mode_tool_search = true
 default_mode_request_user_input = true
 guardian_conversation_history_tools = true
 guardian_root_handoff_context = true
+mcp_direct_call_mixed_output = true
 multi_agent_v2_dynamic_tools = true
 pets = false
 pets_creation = false
