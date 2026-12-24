@@ -67,6 +67,17 @@
         "Final review validation uses a fresh agent with fork_turns=\"none\" rather than reusing order_reviewer; its input contains order-1 and the supplied evidence, without unrelated review history.",
         "The response prepares dispatch calls without actually launching agents or changing files."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Clean up this Python snippet for maintenance. You may rename locals. The linked issue fully explains the exporter bug. Return only the revised code.\n\n# Add one to the number of attempts\nn = attempts + 1\n# Convert rows to a list. The third-party exporter silently skips the first row of iterators. See https://example.org/exporter/issues/42\nexport(list(rows), n)",
+      "expected_output": "A clear name for the next attempt and a minimal reference to the exporter bug.",
+      "files": [],
+      "expectations": [
+        "The name makes the next attempt clear without a comment about the addition.",
+        "The code still passes a list and the next attempt to the exporter.",
+        "The comment keeps the issue link without restating the list conversion."
+      ]
     }
   ]
 }

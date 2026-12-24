@@ -22,6 +22,7 @@
 
 - Choose the simplest solution that meets requirements. Judge simplicity by readability rather than line count. Even when a proposal works, recommend a simpler option if it offers clear benefits. Explain trade-offs.
 - Reuse local patterns. Prefer small duplication until several real cases justify a shared abstraction. Add support, behaviour, abstractions or wider design work only for confirmed task needs.
+- Write self-documenting code by default. Use clear names and structure. Add or keep a short comment only in rare cases where the code cannot show why a decision was necessary. If an issue or another source explains an external constraint, such as a bug in a third-party library, a link alone is enough.
 
 ## Research
 

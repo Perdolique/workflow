@@ -27,4 +27,3 @@ license: Unlicense
 
 - Share values when safe. Each object or array spread needs a reason, such as a merge, immutable update, fixture override or required copy. Spread copies only the top level. Copy nested values when they must stay independent.
 - List fields explicitly when shaping objects such as view models and payloads. Apply the same rules in tests, fixtures and reviews.
-- Use clear names for routine code. Add or keep a short comment only when the code does not explain a decision, constraint, workaround or spread. Explain a shared utility's contract when its role is easy to confuse.

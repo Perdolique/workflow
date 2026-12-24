@@ -22,7 +22,6 @@
 - Make each CSS declaration serve an approved visual requirement, a defined state, a layout or content constraint, a browser compatibility need, or a shared styling contract.
 - Before adding a defensive declaration, inspect the existing cascade and computed result, then identify the observable problem it prevents.
 - Remove a declaration that is overridden, duplicates an effective base rule, has no computed effect, or changes no required state.
-- Keep obvious declarations self-explanatory. Add a short CSS comment for a non-obvious invariant or workaround; individual declarations do not need separate tests.
 
 ## Support color schemes
 

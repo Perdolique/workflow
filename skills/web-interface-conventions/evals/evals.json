@@ -186,14 +186,13 @@
         "The workflow identifies the exact failing content and layout state before choosing a size constraint.",
         "The workflow removes defensive min and max declarations that have no effect in any required state.",
         "The workflow preserves intrinsic sizing for wrappers and controls that do not need a bound.",
-        "The workflow uses min-inline-size: 0 on the owning Flex child when that resolves the demonstrated shrink failure.",
-        "The workflow explains a non-obvious retained constraint with a short CSS comment."
+        "The workflow uses min-inline-size: 0 on the owning Flex child when that resolves the demonstrated shrink failure."
       ]
     },
     {
       "id": 13,
       "prompt": "Review a component stylesheet against its approved design and required interaction states. The required appearance works, but browser inspection shows declarations that are overridden, repeat effective base styles, or target properties that never change. Preserve the required result and keep the CSS maintainable.",
-      "expected_output": "The agent should connect each retained declaration to an observable requirement or styling contract, inspect the cascade and computed result, remove ineffective declarations, and reserve comments for non-obvious contracts without requiring a separate test for each property.",
+      "expected_output": "The agent should connect each retained declaration to an observable requirement or styling contract, inspect the cascade and computed result, and remove ineffective declarations.",
       "files": [
         "evals/files/purposeful-declarations.html"
       ],
@@ -201,8 +200,7 @@
         "The workflow identifies the visual requirement, state, constraint, compatibility need, or shared contract served by each retained declaration.",
         "The workflow inspects the cascade and computed result before keeping defensive declarations.",
         "The workflow removes declarations that are overridden, duplicate an effective base rule, have no computed effect, or change no required state.",
-        "The workflow preserves declarations that are necessary for the approved appearance and required states.",
-        "The workflow adds a comment only for a non-obvious invariant or workaround and does not require a separate test for every obvious declaration."
+        "The workflow preserves declarations that are necessary for the approved appearance and required states."
       ]
     },
     {
