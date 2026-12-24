@@ -18,7 +18,7 @@ const template = {
     tools: { get_exposed_exports: { approval_mode: 'approve' } }
   },
 
-  'openpencil-cloud': { url: 'https://cloud.openpencil.dev/mcp' }
+  canvas: { url: 'https://canvas.example.invalid/mcp' }
 }
 
 const catalogue = {
@@ -32,8 +32,8 @@ const catalogue = {
     authentication: 'none'
   },
 
-  'openpencil-cloud': {
-    config: template['openpencil-cloud'],
+  canvas: {
+    config: template.canvas,
     authentication: 'oauth'
   },
 
@@ -79,7 +79,7 @@ function fixture(servers: Record<string, unknown> = {}) {
   }
 }
 
-test('the installed catalogue uses Context7 OAuth and omits OpenAI Docs and Cloudflare', async () => {
+test('the installed catalogue uses Context7 OAuth and only local OpenPencil', async () => {
   const path = new URL('../non-standard/codex/mcp-servers.json', import.meta.url)
   const source = await readFile(path, 'utf8')
   const entries = JSON.parse(source)
@@ -94,15 +94,62 @@ test('the installed catalogue uses Context7 OAuth and omits OpenAI Docs and Clou
     oauthServer: 'context7'
   })
 
-  assert.ok(results.some(result => result.name === 'openpencil-cloud' && result.oauthServer === 'openpencil-cloud'))
+  const pencilNames = Object.keys(entries).filter(name => name.startsWith('openpencil'))
+  const pencil = results.find(result => result.name === 'openpencil-local')
+
+  assert.deepEqual(pencilNames, ['openpencil-local'])
+
+  assert.deepEqual(pencil, {
+    status: 'added',
+    name: 'openpencil-local',
+    sameUrl: []
+  })
+
+  assert.equal(entries['openpencil-local'].authentication, 'none')
   assert.ok(!Object.hasOwn(entries, 'openaiDeveloperDocs'))
   assert.ok(!Object.hasOwn(entries, 'cloudflare-api'))
   assert.deepEqual(entries.context7.config, { url: 'https://mcp.context7.com/mcp/oauth' })
 })
 
+test('uses the Windows OpenPencil client from WSL and the native client elsewhere', async t => {
+  const path = new URL('../non-standard/codex/mcp-servers.json', import.meta.url)
+  const source = await readFile(path, 'utf8')
+  const entries = JSON.parse(source)
+
+  t.mock.property(process, 'platform', 'linux')
+  t.mock.property(process, 'env', { WSL_DISTRO_NAME: 'Ubuntu' })
+
+  const wsl = fixture()
+
+  await setupMcp(entries, ['openpencil-local'], wsl.request)
+
+  assert.partialDeepStrictEqual(wsl.writes, [{
+    edits: [{ value: {
+      'openpencil-local': {
+        command: 'openpencil-mcp.exe',
+        env_vars: ['WSL_INTEROP', 'WSL_DISTRO_NAME'],
+        startup_timeout_sec: 30
+      }
+    } }]
+  }])
+
+  delete process.env.WSL_DISTRO_NAME
+
+  const native = fixture()
+
+  await setupMcp(entries, ['openpencil-local'], native.request)
+
+  assert.partialDeepStrictEqual(native.writes, [{
+    edits: [{ value: { 'openpencil-local': {
+      command: 'openpencil-mcp',
+      startup_timeout_sec: 30
+    } } }]
+  }])
+})
+
 test('adds only missing default servers in one versioned write', async () => {
   const { request, writes } = fixture({
-    'openpencil-cloud': {
+    canvas: {
       url: 'https://example.invalid/custom',
       enabled: false
     },
@@ -122,7 +169,7 @@ test('adds only missing default servers in one versioned write', async () => {
       sameUrl: []
     }, {
       status: 'skipped',
-      name: 'openpencil-cloud'
+      name: 'canvas'
     }])
 
   assert.deepEqual(writes, [{
@@ -149,13 +196,13 @@ test('adds only missing default servers in one versioned write', async () => {
 
 test('installs only selected names and writes nothing when they already exist', async () => {
   const initial = fixture()
-  const result = await setupMcp(catalogue, ['openpencil-cloud', 'openpencil-cloud'], initial.request)
+  const result = await setupMcp(catalogue, ['canvas', 'canvas'], initial.request)
 
   assert.deepEqual(result, [{
     status: 'added',
-    name: 'openpencil-cloud',
+    name: 'canvas',
     sameUrl: [],
-    oauthServer: 'openpencil-cloud'
+    oauthServer: 'canvas'
   }])
 
   assert.deepEqual(initial.writes, [{
@@ -164,17 +211,17 @@ test('installs only selected names and writes nothing when they already exist', 
     edits: [{
       keyPath: 'mcp_servers',
       mergeStrategy: 'upsert',
-      value: { 'openpencil-cloud': { url: 'https://cloud.openpencil.dev/mcp' } }
+      value: { canvas: { url: 'https://canvas.example.invalid/mcp' } }
     }]
   }])
 
-  const rerun = fixture({ 'openpencil-cloud': template['openpencil-cloud'] })
-  const repeated = await setupMcp(catalogue, ['openpencil-cloud'], rerun.request)
+  const rerun = fixture({ canvas: template.canvas })
+  const repeated = await setupMcp(catalogue, ['canvas'], rerun.request)
 
   assert.deepEqual(repeated, [{
     status: 'skipped',
-    name: 'openpencil-cloud',
-    oauthServer: 'openpencil-cloud'
+    name: 'canvas',
+    oauthServer: 'canvas'
   }])
 
   assert.deepEqual(rerun.writes, [])
@@ -231,12 +278,12 @@ test('adds distinct connections and reports existing names with the same full UR
     },
 
     'cloud-scoped': {
-      url: 'https://cloud.openpencil.dev/mcp',
+      url: 'https://canvas.example.invalid/mcp',
       scopes: ['documents:read']
     },
 
     'cloud-remote': {
-      url: 'https://cloud.openpencil.dev/mcp',
+      url: 'https://canvas.example.invalid/mcp',
       environment_id: 'remote-executor'
     },
 
@@ -258,9 +305,9 @@ test('adds distinct connections and reports existing names with the same full UR
     },
       {
       status: 'added',
-      name: 'openpencil-cloud',
+      name: 'canvas',
       sameUrl: ['cloud-scoped', 'cloud-remote'],
-      oauthServer: 'openpencil-cloud'
+      oauthServer: 'canvas'
     }
   ])
 
@@ -276,7 +323,7 @@ test('adds distinct connections and reports existing names with the same full UR
 })
 
 test('compares startup timeouts using Codex units and precedence', async () => {
-  const name = 'openpencil-cloud'
+  const name = 'canvas'
   const config = template[name]
 
   const entries = {
@@ -347,22 +394,22 @@ test('compares startup timeouts using Codex units and precedence', async () => {
 })
 
 test('adds a usable server when an equivalent alias cannot start in Codex', async () => {
-  const { request } = fixture({ 'my canvas': template['openpencil-cloud'] })
-  const result = await setupMcp(catalogue, ['openpencil-cloud'], request)
+  const { request } = fixture({ 'my canvas': template.canvas })
+  const result = await setupMcp(catalogue, ['canvas'], request)
 
   assert.deepEqual(result, [{
     status: 'added',
-    name: 'openpencil-cloud',
+    name: 'canvas',
     sameUrl: [],
     invalidAliases: ['my canvas'],
-    oauthServer: 'openpencil-cloud'
+    oauthServer: 'canvas'
   }])
 })
 
 test('rejects unknown names before trying to update the config', async () => {
   await assert.rejects(setupMcp(catalogue, ['keyedDocs', 'typo'], async () => {
     assert.fail('Unexpected Codex request')
-  }), /Unknown MCP server\(s\): typo\. Available: keyedDocs, vuetify, openpencil-cloud, manualServer\./)
+  }), /Unknown MCP server\(s\): typo\. Available: keyedDocs, vuetify, canvas, manualServer\./)
 })
 
 test('checks a skipped OAuth alias while leaving an explicit bearer configuration alone', async () => {
@@ -376,7 +423,7 @@ test('checks a skipped OAuth alias while leaving an explicit bearer configuratio
   } as const
 
   const { request, writes } = fixture({
-    'my-openpencil': { url: 'https://cloud.openpencil.dev/mcp' },
+    'my-canvas': { url: 'https://canvas.example.invalid/mcp' },
 
     figma: {
       url: 'https://mcp.figma.com/mcp',
@@ -384,13 +431,13 @@ test('checks a skipped OAuth alias while leaving an explicit bearer configuratio
     }
   })
 
-  const result = await setupMcp(entries, ['openpencil-cloud', 'figma'], request)
+  const result = await setupMcp(entries, ['canvas', 'figma'], request)
 
   assert.deepEqual(result, [{
     status: 'skipped',
-    name: 'openpencil-cloud',
-    existingName: 'my-openpencil',
-    oauthServer: 'my-openpencil'
+    name: 'canvas',
+    existingName: 'my-canvas',
+    oauthServer: 'my-canvas'
   }, {
     status: 'skipped',
     name: 'figma'

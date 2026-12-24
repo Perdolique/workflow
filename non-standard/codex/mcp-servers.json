@@ -23,8 +23,11 @@
     "config": { "url": "https://design.penpot.app/mcp/stream" },
     "authentication": "oauth"
   },
-  "openpencil-cloud": {
-    "config": { "url": "https://cloud.openpencil.dev/mcp" },
-    "authentication": "oauth"
+  "openpencil-local": {
+    "config": {
+      "command": "openpencil-mcp",
+      "startup_timeout_sec": 30
+    },
+    "authentication": "none"
   }
 }

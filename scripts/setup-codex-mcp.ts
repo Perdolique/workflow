@@ -229,7 +229,20 @@ export async function setupMcp(catalogue: McpCatalogue, names: string[], request
   const added = results.filter(result => result.status === 'added')
 
   if (added.length) {
-    const entries = added.map(({ name }) => [name, catalogue[name].config])
+    const entries = added.map(({ name }) => {
+      const { config } = catalogue[name]
+
+      if (name === 'openpencil-local' && process.platform === 'linux' && process.env.WSL_DISTRO_NAME) {
+        return [name, {
+          ...config,
+          command: 'openpencil-mcp.exe',
+          env_vars: ['WSL_INTEROP', 'WSL_DISTRO_NAME']
+        }]
+      }
+
+      return [name, config]
+    })
+
     const servers = Object.fromEntries(entries)
 
     await request('config/batchWrite', {

@@ -126,8 +126,10 @@ Merge it manually when `~/.codex/config.toml` already exists.
 Run `pnpm run setup:mcp` to add missing servers from [the MCP catalogue](non-standard/codex/mcp-servers.json) to your user config. The catalogue holds the Codex settings and authentication method for each server. Pass names after `--` to select specific servers:
 
 ```bash
-pnpm run setup:mcp -- figma context7 openpencil-cloud
+pnpm run setup:mcp -- figma context7 openpencil-local
 ```
+
+For `openpencil-local`, start the [OpenPencil Desktop MCP server](https://openpencil.dev/developers/mcp-server) and make sure the `openpencil-mcp` command from `@open-pencil/mcp` is on `PATH`. In WSL, setup uses `openpencil-mcp.exe` from Windows. The client connects to Desktop without a Codex OAuth login.
 
 The command keeps existing entries. It skips servers with the same name or a valid Codex alias with the same full HTTP URL and connection settings. If there is no match, setup adds the catalogue entry and reports any existing entries with the same URL, including entries with invalid names.
 
