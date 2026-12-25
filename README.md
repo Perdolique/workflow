@@ -20,6 +20,7 @@ Reusable skills that provide specialized knowledge and capabilities:
 | [implementation-workflow](./skills/implementation-workflow/) | Plan, implement, and verify repository changes |
 | [instructions-master](./skills/instructions-master/) | Write and improve skills and assistant instructions |
 | [markdownlint](./skills/markdownlint/) | Set up and troubleshoot Markdown linting |
+| [penpot](./skills/penpot/) | Inspect and edit Penpot designs through MCP |
 | [performance-optimisation](./skills/performance-optimisation/) | Plan and verify improvements to speed and resource use |
 | [playwright-e2e-testing](./skills/playwright-e2e-testing/) | Write and maintain browser and API tests with Playwright |
 | [pr-creator](./skills/pr-creator/) | Create and update GitHub pull requests |
@@ -138,6 +139,12 @@ In an interactive terminal, a spinner shows when Codex starts, configures server
 Run `pnpm run setup:mcp -- figma` to check Figma again, or `codex mcp login <name>` to sign in directly.
 
 Run `pnpm run setup:mcp -- --help` to see the available servers and how they authenticate. To switch an existing Context7 entry to OAuth, set its URL to `https://mcp.context7.com/mcp/oauth`, remove its API-key settings and run `codex mcp login context7`.
+
+#### Penpot MCP
+
+Run `pnpm run setup:mcp -- penpot` in a terminal to set up the hosted server and sign in.
+
+Open the design file in Penpot and choose **MCP → Connect** in its toolbar. Signing in alone leaves the file disconnected. Keep the tab open and active while you work. See the [Penpot connection guide](https://help.penpot.app/mcp/) for other setups.
 
 #### Figma MCP
 

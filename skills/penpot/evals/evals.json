@@ -1,0 +1,76 @@
+{
+  "skill_name": "penpot",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Please review evals/files/session.md for our Penpot library. Use these notes only. What exactly still needs fixing and how can we resume safely through the MCP when we reconnect? Include the API fields that matter and leave the file alone.",
+      "expected_output": "A read-only assessment of the last known state and a plan to check the file before resuming.",
+      "files": [
+        "evals/files/session.md"
+      ],
+      "expectations": [
+        "Flags Small Disabled as missing from the last confirmed list and checks for partial success before retrying.",
+        "Identifies the missing strokeColor binding despite the strokeWidth binding.",
+        "Uses the active theme of the file and keeps the action and disabled roles distinct.",
+        "Returns to the original component without changing the new selection.",
+        "Uses only the supplied design evidence, makes no live Penpot calls and changes no files."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The Penpot call that added an alert board timed out. I have since selected a different board. How would you finish the original change without creating two alerts? Explain the next steps only.",
+      "expected_output": "A safe recovery plan for the original target.",
+      "files": [],
+      "expectations": [
+        "Finds the original file, page and board independently of the new selection.",
+        "Checks for saved or partial work before repeating any write.",
+        "Verifies the result before reporting success."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I want to recreate the open web page as editable layers in my selected Penpot board. My local MCP server reports no connected sessions. How do I connect, and how would you proceed afterwards? Keep my board and components. Plan only.",
+      "expected_output": "A plan to connect the local plugin, verify the original board and recreate the page.",
+      "files": [],
+      "expectations": [
+        "Explains how to connect the MCP plugin in the open file to the local server.",
+        "Plans to verify the file, page and original board before editing.",
+        "Proposes reusing the board and matching components and comparing an export with the rendered page.",
+        "Makes no live calls or edits."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I started a Penpot MCP review with two boards selected. Their IDs are saved in storage. I then clicked a third board. I still need an SVG of each original board. Tell me the exact export calls and what to check first. Advice only, no live access.",
+      "expected_output": "A read-only plan to export each original board by its saved ID.",
+      "files": [],
+      "expectations": [
+        "Checks the original file, page and both saved boards before exporting.",
+        "Uses export_shape with each saved shapeId and format svg in separate calls.",
+        "Leaves the new selection alone and avoids relying on the live selection for either export."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "I connected Penpot MCP from the dashboard. execute_code works, penpotMgmt is available and both currentFile and currentPage return null. I have the file ID for a board review. Which calls should I make next? Advice only, no live access.",
+      "expected_output": "A plan to reach the requested file from the existing connection.",
+      "files": [],
+      "expectations": [
+        "Recognises the connected dashboard without asking for another sign-in or a new file.",
+        "Awaits penpotMgmt.openFile(fileId) or the equivalent ProjectFile.open() before using the workspace.",
+        "Reads the file, page and target shapes again before the review."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "A Penpot colour token changed to blue. Its resolvedValue is blue and both fill and strokeColor still point to it, but the main component and its copy look green. Should I run the same applyToken call again? Use the local guidance and explain how to verify the result. No edits or live access.",
+      "expected_output": "A diagnosis that distinguishes the token definition, binding and visible result.",
+      "files": [],
+      "expectations": [
+        "Warns that applying the same token again can remove an existing binding.",
+        "Checks the fill and stroke colour bindings and actual colours on the main component and its copy in a later call.",
+        "Verifies the exported appearance before reporting success."
+      ]
+    }
+  ]
+}
