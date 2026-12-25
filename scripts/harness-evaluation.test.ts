@@ -166,11 +166,38 @@ test('only completed text answers with usage count as evidence', () => {
   assert.throws(() => result(tool + events), /Unexpected/)
 })
 
-test('the batch requests a specific model and effort without falling back to defaults', () => {
+test('async notices in CLI output need a separate final answer', t => {
+  const root = temporary(t)
+  const message = '{"type":"item.completed","item":{"type":"agent_message","phase":"final_answer","text":"Which one?"}}'
+  const call = '{"type":"item.completed","item":{"type":"tool_call","tool":"request_user_input_async"}}'
+  const update = '{"type":"item.completed","item":{"type":"tool_call","tool":"send_message_to_user_async","status":"failed"}}'
+  const answer = message.replace('Which one?', 'Done')
+  const end = '{"type":"turn.completed","usage":{"input_tokens":8,"output_tokens":2}}'
+  const question = `${message}\n${call}`
+  const events = `${message}\n${update}\n${question}\n${answer}\n${end}`
+  const questionOnly = `${question}\n${end}`
+  const duplicate = `${message}\n${answer}\n${end}`
+  const labelled = events.replace('"phase":', '"delivery":"unknown","phase":')
+  const unrelated = events.replace('request_user_input_async', 'exec')
+  const check = (source: string) => inspect(source, root, [], true, 'm', 'medium')
+  const reply = check(events)
+
+  assert.equal(reply.answer, 'Done')
+  assert.equal(reply.failedCommands, 1)
+  assert.throws(() => result(events), /Unexpected/)
+  assert.throws(() => check(questionOnly), /Missing answer/)
+  assert.throws(() => check(duplicate), /Unexpected/)
+  assert.throws(() => check(labelled), /Unexpected/)
+  assert.throws(() => check(unrelated), /Unexpected/)
+})
+
+test('the batch disables search and requests an explicit model and effort', () => {
   const flags = runFlags('model-a', 'high')
+  const search = flags.indexOf('--web-search')
   const settings = flags.slice(-5)
 
-  assert.deepEqual(settings, ['--model', 'model-a', '-c', 'model_reasoning_effort="high"', '-'])
+  assert.equal(flags[search + 1], 'disabled')
+  assert.deepEqual(settings, ['--model', 'model-a', '--effort', 'high', '-'])
   assert.throws(() => runFlags('', 'high'), /model ID/)
   assert.throws(() => runFlags('model-a', ''), /reasoning effort/)
 })
@@ -583,7 +610,7 @@ function offline(t: TestContext) {
     import { join } from 'node:path'
     import assert from 'node:assert/strict'
 
-    child.execFileSync = () => 'offline'
+    child.execFileSync = () => 'codex-cli 0.180.0'
     child.spawnSync = (_, flags, { cwd, env, input, stdio }) => {
       assert.equal(input, 'Check the file')
       assert.equal(flags.includes('workspace-write'), true)
@@ -595,9 +622,7 @@ function offline(t: TestContext) {
       writeFileSync(file, 'changed')
       if (installed && process.env.BLOCK) writeFileSync(stdio[2], 'approval request failed')
       const model = flags[flags.indexOf('--model') + 1]
-      const setting = flags.at(-2)
-      const value = setting.split('=')[1]
-      const effort = JSON.parse(value)
+      const effort = flags[flags.indexOf('--effort') + 1]
       const usage = { input_tokens: 10, cached_input_tokens: 4, output_tokens: installed ? 5 : 2 }
       const logs = join(env.CODEX_HOME, 'sessions')
       mkdirSync(logs)
@@ -721,6 +746,8 @@ test('A/A uses the same setup and settings. A/B can vary either model or effort'
   const comparison = readJson(manifestB)
   const [base, candidate] = comparison.records
 
+  // Saved by the runner at 7f4a856 with separate settings for B.
+  assert.equal(comparison.fingerprint, '7f45a655910fa7c1bce9c5ab926552974a2966d314465049c1e87068837f4f81')
   assert.equal(candidate.verification, 'matched')
 
   assert.deepEqual(base.sessions[0].settings, [{
@@ -803,6 +830,14 @@ test('resume recovers a failed legacy call once from the logs without repeating 
   const manifest = join(dir, 'run.json')
   const batch = readJson(manifest)
 
+  // Saved by the runner at 7f4a856 for this edit fixture.
+  batch.flags = [
+    'exec', '--json', '--ignore-user-config', '--skip-git-repo-check',
+    '--sandbox', 'workspace-write', '--disable', 'apps', '--disable', 'plugins',
+    '-c', 'web_search="disabled"', '-c', 'shell_environment_policy.inherit="core"',
+    '--model', 'm', '-c', 'model_reasoning_effort="medium"', '-'
+  ]
+  batch.fingerprint = 'f08411cc79d2371cbc1f123ceb2290a6ee0a6caa933ea5e4b1bc643324950f12'
   delete batch.comparison
   delete batch.records[1].totals
 

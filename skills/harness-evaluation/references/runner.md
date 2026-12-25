@@ -1,6 +1,6 @@
 # Paired runner
 
-Use Node.js 26 and `scripts/compare.ts` from this skill. Only `run` needs a signed-in Codex CLI on `PATH`. Use any model ID and effort the client supports.
+Use Node.js 26 and `scripts/compare.ts` from this skill. Only `run` needs a signed-in Codex CLI 0.180.0 or later on `PATH`. Use any model ID and effort the client supports.
 
 ## Choose a mode
 

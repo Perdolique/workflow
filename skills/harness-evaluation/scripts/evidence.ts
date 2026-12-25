@@ -27,6 +27,11 @@ interface Guide {
   body: string;
 }
 
+interface Answer {
+  text: string;
+  delivery?: string;
+}
+
 function findGuides(output: string, guides: Guide[], reads: Set<string>) {
   if (!guides.length || !output) return
 
@@ -39,7 +44,7 @@ function findGuides(output: string, guides: Guide[], reads: Set<string>) {
 function parse(source: string, tools: boolean, guides: Guide[] = []) {
   let thread: string | undefined
   let started = false
-  let answer = ''
+  let answer: Answer | undefined
   let usage: Usage | undefined
   let failedCommands = 0
   let refused = 0
@@ -49,6 +54,13 @@ function parse(source: string, tools: boolean, guides: Guide[] = []) {
   for (const event of events(source)) {
     const item = event.item
 
+    // Codex 0.180 emits an async message as a final answer just before its tool call.
+    const asyncMessage = tools && answer && answer.delivery === undefined
+      && event.type === 'item.completed' && item.type === 'tool_call'
+      && (item.tool === 'request_user_input_async' || item.tool === 'send_message_to_user_async')
+
+    if (asyncMessage) answer = undefined
+
     if (usage || answer && event.type !== 'turn.completed') throw new Error('Unexpected event after answer')
 
     if (event.type === 'thread.started' && !thread && !started) {
@@ -56,11 +68,11 @@ function parse(source: string, tools: boolean, guides: Guide[] = []) {
     } else if (event.type === 'turn.started' && !started) {
       started = true
     } else if (event.type === 'turn.completed') {
-      if (!answer.trim() || !valid(event.usage)) throw new Error('Missing answer or usage')
+      if (!answer?.text.trim() || !valid(event.usage)) throw new Error('Missing answer or usage')
 
       usage = event.usage
     } else if (event.type === 'item.completed' && item.type === 'agent_message') {
-      if (item.phase === 'final_answer' && item.delivery !== 'async') answer = item.text
+      if (item.phase === 'final_answer' && item.delivery !== 'async') answer = item
     } else if (tools && event.type === 'item.started') {
       continue
     } else if (tools && event.type === 'item.completed' && item.type !== 'error') {
@@ -82,10 +94,10 @@ function parse(source: string, tools: boolean, guides: Guide[] = []) {
     }
   }
 
-  if (!usage) throw new Error('Missing answer or usage')
+  if (!answer || !usage) throw new Error('Missing answer or usage')
 
   return {
-    answer,
+    answer: answer.text,
     usage,
     thread,
     helpers,

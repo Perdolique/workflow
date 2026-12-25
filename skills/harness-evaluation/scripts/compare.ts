@@ -47,14 +47,30 @@ export function runFlags(model: string, effort: string, mode: Mode = 'text') {
   const flags = [
     'exec', '--json', '--ignore-user-config', '--skip-git-repo-check',
     '--sandbox', sandbox, '--disable', 'apps', '--disable', 'plugins',
-    '-c', 'web_search="disabled"', '-c', 'shell_environment_policy.inherit="core"'
+    '--web-search', 'disabled', '-c', 'shell_environment_policy.inherit="core"'
   ]
 
   if (mode === 'text') flags.push('--disable', 'shell_tool', '--disable', 'multi_agent', '--disable', 'multi_agent_v2')
 
-  const setting = `model_reasoning_effort="${effort}"`
+  flags.push('--model', model, '--effort', effort, '-')
 
-  return [...flags, '--model', model, '-c', setting, '-']
+  return flags
+}
+
+// Batches started on Codex 0.180 before the flag change used -c in their fingerprints.
+function fingerprintFlags(flags: string[]) {
+  return flags.map((flag, index) => {
+    if (flag === '--web-search' || flag === '--effort') return '-c'
+
+    const previous = flags[index - 1]
+
+    if (previous !== '--web-search' && previous !== '--effort') return flag
+
+    const key = previous === '--web-search' ? 'web_search' : 'model_reasoning_effort'
+    const setting = `${key}="${flag}"`
+
+    return setting
+  })
 }
 
 function materialise(root: string, files: FileInput[]) {
@@ -175,6 +191,17 @@ function save(manifest: string, batch: Batch) {
   renameSync(temporary, manifest)
 }
 
+function savedEffort(flags: string[]) {
+  const index = flags.indexOf('--effort')
+
+  if (index >= 0) return flags[index + 1]
+
+  const setting = flags.find(flag => flag.startsWith('model_reasoning_effort='))
+  const match = /^model_reasoning_effort="([^"]+)"$/.exec(setting ?? '')
+
+  return match?.[1]
+}
+
 function load(manifest: string) {
   const data = readFileSync(manifest, 'utf8')
   const batch = JSON.parse(data) as Batch
@@ -183,8 +210,7 @@ function load(manifest: string) {
   const directory = dirname(manifest)
   const index = batch.flags.indexOf('--model')
   const model = index < 0 ? undefined : batch.flags[index + 1]
-  const setting = batch.flags.find(flag => flag.startsWith('model_reasoning_effort='))
-  const effort = /^model_reasoning_effort="([^"]+)"$/.exec(setting ?? '')?.[1]
+  const effort = savedEffort(batch.flags)
 
   for (const row of batch.records) {
     const recheck = !batch.comparison && row.status === 'complete'
@@ -436,7 +462,9 @@ function main() {
     files
   }))
 
-  const options = flagsB ? [flags, flagsB] : flags
+  const optionsA = fingerprintFlags(flags)
+  const optionsB = flagsB && fingerprintFlags(flagsB)
+  const options = optionsB ? [optionsA, optionsB] : optionsA
   const fingerprint = digest([version, options, mode, repeats, setups, casesHash])
   const prefix = join(temp, 'harness-evaluation-')
   const directory = resume ? resolve(resume) : mkdtempSync(prefix)
