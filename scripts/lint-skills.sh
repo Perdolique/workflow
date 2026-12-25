@@ -27,5 +27,10 @@ EOF
   exit 1
 fi
 
-skill-validator check --strict --allow-dirs=evals --exclude-token-paths=evals skills/
+set --
+if skill-validator check --help | grep -q -e '--max-depth'; then
+  set -- --max-depth=1
+fi
+
+skill-validator check --strict --allow-dirs=evals --exclude-token-paths=evals "$@" skills/
 skill-validator check --strict --allow-dirs=evals --exclude-token-paths=evals .agents/skills/
