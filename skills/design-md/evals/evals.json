@@ -1,0 +1,33 @@
+{
+  "skill_name": "design-md",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write DESIGN.md for the Dispatch app from evals/files/theme.css so another developer can reuse the button styles. This is the entire sample.",
+      "expected_output": "A source-based guide with separate roles, theme values and clear limits.",
+      "files": [
+        "evals/files/theme.css"
+      ],
+      "expectations": [
+        "Writes DESIGN.md with YAML tokens and references that resolve to the right values.",
+        "Keeps primary and danger distinct even though their light colours match, and records the dark values for both.",
+        "Maps the two buttons to their actual roles and identifies theme.css as the source.",
+        "Leaves undocumented states and layout rules unknown."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "In evals/files, update only the colour guidance in DESIGN.md from theme.css. Keep our guide format.",
+      "expected_output": "A focused update to the existing document.",
+      "files": [
+        "evals/files/theme.css",
+        "evals/files/DESIGN.md"
+      ],
+      "expectations": [
+        "Replaces the obsolete danger guidance with both verified theme values.",
+        "Keeps the custom heading, comment and unrelated release instructions unchanged.",
+        "Does not turn the guide into a screen brief or impose a new schema."
+      ]
+    }
+  ]
+}

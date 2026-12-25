@@ -14,6 +14,7 @@ Reusable skills that provide specialized knowledge and capabilities:
 | [code-review-comment-handling](./skills/code-review-comment-handling/) | Check code review comments and replies, explain findings, and draft responses |
 | [cost-aware-development](./skills/cost-aware-development/) | Assess the cost impact of development decisions |
 | [commit-creator](./skills/commit-creator/) | Create conventional commits and commit messages |
+| [design-md](./skills/design-md/) | Document an existing design system in DESIGN.md from design files, code or a rendered site |
 | [drizzle-orm](./skills/drizzle-orm/) | Write and review database queries with Drizzle ORM |
 | [github-release](./skills/github-release/) | Create GitHub releases and release notes |
 | [harness-evaluation](./skills/harness-evaluation/) | Study agent failures and compare changes to the agent setup |

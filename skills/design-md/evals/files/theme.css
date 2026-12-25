@@ -1,0 +1,21 @@
+:root {
+  --primary: #353c63;
+  --danger: #353c63;
+  --label: #ffffff;
+}
+
+[data-theme="dark"] {
+  --primary: #aecbff;
+  --danger: #ffaba2;
+  --label: #15151a;
+}
+
+button {
+  background: var(--primary);
+  color: var(--label);
+  font: 600 16px/1.5 Inter, sans-serif;
+}
+
+button.delete {
+  background: var(--danger);
+}
