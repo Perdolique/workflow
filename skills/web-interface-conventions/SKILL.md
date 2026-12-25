@@ -1,6 +1,6 @@
 ---
 name: web-interface-conventions
-description: Build or review framework-independent user-facing web interfaces. Use when a task changes their HTML and accessibility, CSS and responsive behavior, visual content and forms, or synchronous and asynchronous interaction states.
+description: Build or review framework-independent web interfaces, including comparisons with approved designs. Use for HTML and accessibility, CSS and responsive behaviour, visual content and forms, or synchronous and asynchronous interaction states.
 license: Unlicense
 ---
 
@@ -20,7 +20,7 @@ This skill owns framework-independent interface behavior and presentation. Frame
 - Follow project browser targets, base styles and themes. Default to plain CSS. Reuse existing tokens. When related selectors must share a non-trivial value, define one semantic custom property at their nearest shared scope.
 - Declare supported schemes with `color-scheme`. If none are specified, support light and dark with shared tokens. Prefer `light-dark()` where supported.
 - Cover only the affected user journeys, states and transitions. Check content extremes, screen sizes, keyboard, mouse, touch and reduced motion where relevant.
-- Measure contrast in each changed state and theme. Use more than colour to show meaning.
+- Check the unrounded contrast ratio in each changed state and theme. Use more than colour to show meaning.
 
 ## When to read more
 
@@ -29,7 +29,7 @@ For routine styling and simple pages with native controls, this checklist is eno
 - [Design sources](references/design-sources.md) for missing or conflicting content, artwork, shared layouts, components or translations.
 - [Visual hierarchy](references/visual-hierarchy-and-content.md) for redesigns or open choices about grouping, priority, copy density, disclosure, colour accents, icons or graphics.
 - [Semantics](references/semantics-and-accessibility.md) for landmarks, reading order, dialog markup or client navigation.
-- [Styling](references/styling-foundations.md) for CSS reviews, selector ownership, resets, compatibility or theme changes.
+- [Styling](references/styling-foundations.md) for CSS reviews, token audits, selector ownership, resets, compatibility or theme changes.
 - [Layout](references/responsive-layout.md) for overflow, size constraints or responsive breakpoints.
 - [Forms](references/forms.md) for fields, validation or file selection.
 - [Interaction](references/interaction-states.md) for custom controls, focus changes, dialogs, icons, counters or announcements.
@@ -38,5 +38,6 @@ For routine styling and simple pages with native controls, this checklist is eno
 ## Finish the interface
 
 - Check the result against approved sources, required content, states, transitions and layouts.
+- For visual comparisons, match content, theme, viewport and zoom after assets load. Check each required state of each variant. Verify token roles even when colours match. Keep approved exceptions. Report what images alone cannot prove.
 - Use the project's browser or E2E testing skill for browser checks and regression tests when available.
 - Report unresolved product choices and visible issues.

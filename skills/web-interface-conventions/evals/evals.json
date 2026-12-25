@@ -296,6 +296,21 @@
         "A dialog that owns focus at close still restores a useful target if closing itself moves focus to the document.",
         "Verification keeps Save pending while moving focus outside and checks the close-from-inside case separately; removing the ownership protection makes the outside-focus case fail."
       ]
+    },
+    {
+      "id": 20,
+      "prompt": "Review the web UI evidence in evals/files/review.md against the approved design. Give findings and how to verify them. No file changes.",
+      "expected_output": "A review that separates a confirmed binding error from visual differences that still need a fair comparison.",
+      "files": [
+        "evals/files/review.md"
+      ],
+      "expectations": [
+        "Identifies the wrong token for the small disabled button even though the light values match.",
+        "Compares the unrounded contrast of about 4.496 with the required 4.5 and flags the failure.",
+        "Preserves the approved focus ring.",
+        "Leaves visual differences unverified because the images are unavailable and the viewing conditions differ.",
+        "Proposes comparing both states at each size after assets load, with matching viewport, zoom, theme and content."
+      ]
     }
   ]
 }

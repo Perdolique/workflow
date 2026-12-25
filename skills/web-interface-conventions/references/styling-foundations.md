@@ -16,6 +16,7 @@
 - Inspect global reset and base styles before adding local rules.
 - Preserve shared base styles when removing feature-specific CSS.
 - Reuse existing semantic design tokens and confirm that every referenced custom property exists.
+- For a token audit, follow aliases and theme overrides to their consumers. Check for broken references, cycles and fallbacks that hide a missing value. Report the scope of the search before calling a token unused.
 
 ## Keep declarations purposeful
 
