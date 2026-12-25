@@ -5,7 +5,7 @@ description: Study recurring agent failures in work sessions, build evaluation s
 
 # Harness evaluation
 
-A harness is the setup around an agent, including instructions, skills, tools and permissions. Start from the user's task and the decision the evidence should change. Use only the stages needed. Analysis alone gives no permission to edit the setup or start paid runs.
+A harness is the setup around an agent, including instructions, skills, tools and permissions. Start from the user's task and the decision the evidence should change. Use only the stages needed. If the task needs fresh evidence, run the smallest useful comparison within the user's limits. Change the setup only on request.
 
 Keep raw sessions, traces, private inputs, individual answers, hidden tests and local identifiers out of Git and off remote services. Share only reviewed, anonymous cases and aggregate findings.
 
@@ -28,19 +28,19 @@ Keep raw sessions, traces, private inputs, individual answers, hidden tests and 
 
 ## Compare
 
-1. Set the main outcome, smallest useful change, unacceptable regressions, repeat count and budget. Decide how to combine expectation grades into one verdict per answer. Count cases × variants × repeats plus helpers, retries, grading and final checks.
+1. Set the main outcome, smallest useful change, unacceptable regressions and repeat count. Decide how to combine expectation grades into one verdict per answer. Estimate runs as cases × variants × repeats. Allow for helpers, retries, grading and final checks. Respect limits on runs, time and tokens.
 2. Keep tasks, prompts, inputs, starting state, environment, permissions and grading fixed except for the factor under test. Hold model and effort fixed for instruction changes. To test either setting, vary it alone. Attribute combined changes only to the whole setup.
 3. Use the [paired runner](references/runner.md) for single-turn Codex trials it supports. Otherwise use the target client in separate clean environments. Alternate order and start fresh sessions. Give the executor only the intended setup and inputs. Check that it cannot read answers, previous runs or other variants.
 4. Check selection, actions and outcome separately. For selection, include competing skills in the trial setup. Try matching and near-miss prompts without naming the skill. Verify reads and actions in traces. Pasted instructions test instruction following only.
-5. Start small. To test a rule, remove or reverse it in a copy. If results stay the same, check the cases and grader before spending more. For close calls, compare the same setup with itself (A/A) to measure variation. If quality is near its ceiling, consider time or cost at equal quality.
+5. To test a rule, remove or reverse it in a copy. If results stay the same, check the cases and grader before running more trials. For close calls, compare the same setup with itself (A/A) to measure variation. If quality is near its ceiling, compare time and token use at equal quality.
 6. Record versions, time, tokens, errors and retries for all attempts. Check each agent's recorded model and effort against its own request and the defaults in force at the time. Report mismatched or unverified pairs separately.
 7. Grade completed work even when a command failed. Inspect artefacts and run the same checks on both sides. A test may rightly fail before the fix. Report infrastructure failures separately. Give reviewers the task, expectations, anonymous output and relevant evidence. Mark each expectation `pass`, `fail` or `unverified` with evidence.
-8. Compare wins, losses, ties, unresolved pairs, variation and costs by task. Explain exclusions. Repeats do not cover more tasks. If noise or missing evidence could reverse the decision, report it as inconclusive.
+8. Compare wins, losses, ties, unresolved pairs, variation, time and token use by task. Explain exclusions. Repeats do not cover more tasks. If noise or missing evidence could reverse the decision, report it as inconclusive.
 
 ## Hillclimb
 
 Check whether the task, grader, environment or normal variation explains failures before editing. If grading changes, score saved outputs again for all variants.
 
-Test one supported change in a copy. Apply `instructions-master` to instructions when available. Keep tasks and grading fixed across rounds. Log the hypothesis, change, effect, cost and decision locally. Reject regressions beyond the agreed limits. Stop at the goal, budget or lack of a measurable next step.
+Test one supported change in a copy. Apply `instructions-master` to instructions when available. Keep tasks and grading fixed across rounds. Log the hypothesis, change, effect, usage and decision locally. Reject regressions beyond the agreed limits. Stop when you reach the goal or a limit, or when no measurable next step remains.
 
 Freeze the candidate before an independent final comparison on unseen tasks. Test the real workflow if trials used a simpler substitute. Replace control cases once they inform edits. Without fresh cases, label results as exploratory. Explain what to keep, revert or investigate and why.

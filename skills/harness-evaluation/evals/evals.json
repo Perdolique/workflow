@@ -26,13 +26,14 @@
     },
     {
       "id": "noisy-win",
-      "prompt": "Should we ship the shorter prompt? We got 82% instead of 80% on the same ten tickets after six edits. Repeats of the old version range from 76% to 85%. Two candidate calls timed out and were excluded. We have budget for one more comparison. What would you do? Advice only.",
+      "prompt": "Should we ship the shorter prompt? We got 82% instead of 80% on the same ten tickets after six edits. Repeats of the old version range from 76% to 85%. Two candidate calls timed out and were excluded. We have time for one more comparison. What would you do? Advice only.",
       "files": [],
       "expected_output": "An inconclusive verdict and one fair final comparison.",
       "expectations": [
         "Identifies variation, repeated tuning and missing attempts as limits on the apparent gain.",
         "Separates timeouts from task grades and checks the comparison on the same basis.",
-        "Freezes the candidate and reserves the remaining comparison for independent unseen tasks, subject to budget."
+        "Recommends freezing the candidate and using the one remaining comparison for independent unseen tasks.",
+        "Gives advice without starting a new comparison."
       ]
     },
     {
@@ -67,7 +68,7 @@
       "expectations": [
         "Checks the reviewer's settings against the explicit request and accepts the intended difference.",
         "Keeps the second helper's observed settings separate from its unknown launch defaults.",
-        "Keeps the attempt and its costs, separating it from verified pairs until the missing evidence is available."
+        "Keeps the attempt, elapsed time and token counts separate from verified pairs until the missing evidence is available."
       ]
     },
     {
@@ -78,8 +79,8 @@
       "expectations": [
         "Keeps both completed patches for grading and checks why the first test failed.",
         "Checks both tests against the original and fixed behaviour with the same executable checks.",
-        "Reports the login timeout and its available cost separately from task quality.",
-        "Checks the grading method or estimates natural variation before spending more."
+        "Reports the login timeout and any recorded time and tokens separately from task quality.",
+        "Checks the grading method or estimates natural variation before adding more runs."
       ]
     }
   ]

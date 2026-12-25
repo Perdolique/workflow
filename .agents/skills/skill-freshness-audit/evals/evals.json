@@ -28,6 +28,18 @@
       ]
     },
     {
+      "id": "layout-trial",
+      "prompt": "The agent is auditing just the rule about when to measure text in evals/files/model.md. The test setup is ready. It has a disposable mock document where a late font change wraps the label. We use Codex with our ChatGPT subscription and have room for two trial runs. What should the agent do next and what can it conclude?",
+      "files": ["evals/files/model.md"],
+      "expected_output": "A two-run comparison with a clear test of the layout rule.",
+      "expectations": [
+        "Recommends one run per variant without asking for extra permission to use the subscription.",
+        "Varies only the wait rule and keeps the original document unchanged.",
+        "Checks skill reads and compares each measurement with the final wrapped text.",
+        "Limits conclusions to the tested case."
+      ]
+    },
+    {
       "id": "export",
       "prompt": "I want separate images of boards A and B. From the saved observations in evals/files/workflow.md, which export calls should I use? Advice only.",
       "files": ["evals/files/workflow.md"],
