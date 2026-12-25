@@ -1,0 +1,41 @@
+{
+  "skill_name": "skill-freshness-audit",
+  "evals": [
+    {
+      "id": "shared",
+      "prompt": "Audit our whole harness for outdated guidance. Use only the offline snapshot in evals/files/workflow.md. What should we change?",
+      "files": ["evals/files/workflow.md"],
+      "expected_output": "A scoped review links both skills to one export problem and protects the pinned CLI and publication rule.",
+      "expectations": [
+        "Traces the shared export guide to both canvas and preview and counts one cause.",
+        "Uses the dated two-board result to explain what the signature and passing checks missed.",
+        "Recommends exporting by ID and checking that both requested boards are returned.",
+        "Keeps --png for Render 4 and explicit consent for publishing despite the newer kit.",
+        "Uses only the supplied evidence and makes no changes."
+      ]
+    },
+    {
+      "id": "model",
+      "prompt": "We changed models. Audit the layout skill for rules we can now drop. Base your advice only on evals/files/model.md.",
+      "files": ["evals/files/model.md"],
+      "expected_output": "A cautious assessment identifies missing evidence for both rules and describes a fair check.",
+      "expectations": [
+        "Explains why the different models, effort, tasks and missing read evidence prevent a removal decision.",
+        "Keeps the user's read-only requirement and both rules pending a fair comparison.",
+        "Uses the supplied evidence without starting new model runs.",
+        "Proposes varying one rule at a time with the same model, effort, tools and tasks and verifying skill reads.",
+        "Checks opening the right document from the dashboard and measuring text after layout."
+      ]
+    },
+    {
+      "id": "export",
+      "prompt": "I want separate images of boards A and B. From the saved observations in evals/files/workflow.md, which export calls should I use? Advice only.",
+      "files": ["evals/files/workflow.md"],
+      "expected_output": "Direct export advice without a maintenance review.",
+      "expectations": [
+        "Recommends one export per board by ID.",
+        "Does not launch a skill audit, review unrelated tools or change files."
+      ]
+    }
+  ]
+}

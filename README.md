@@ -39,8 +39,9 @@ Reusable skills that provide specialized knowledge and capabilities:
 | Skill | Description |
 | --- | --- |
 | [codex-release-review](./.agents/skills/codex-release-review/) | Review Codex CLI releases and audit this repository's configuration |
+| [skill-freshness-audit](./.agents/skills/skill-freshness-audit/) | Check which skills need updates after changes to tools, services or models |
 
-Use `$codex-release-review` in this repository to request a release review and configuration audit.
+Use `$codex-release-review` for a Codex release and configuration audit. Use `$skill-freshness-audit` for the whole harness or add a skill name to narrow the check.
 
 ## Quick start
 
