@@ -1,6 +1,6 @@
 ---
 name: ui-design-direction
-description: Use when designing a new web, mobile or desktop app, choosing an app’s layout or visual style, creating UI sketches or mockups, or writing a UI design brief.
+description: Use when designing a new web, mobile or desktop app, choosing an app’s layout or style, creating or reviewing UI sketches or mockups, checking why a UI looks generic, or writing a UI design brief.
 license: Unlicense
 ---
 
@@ -8,6 +8,7 @@ license: Unlicense
 
 - For advice, give a recommendation and its main trade-off in chat.
 - Write a brief only when the user asks for one or agrees to it.
+- For a critique, explain how visible details affect the task. [Check for generic choices](references/anti-slop.md) when asked. Suggest a specific fix. Edit only on request.
 
 ## Design a new app screen
 
@@ -29,6 +30,7 @@ license: Unlicense
 1. Understand the task.
    - Identify the user, task, screen or flow, and platform.
    - Read the supplied examples, project guidance, and existing screens.
+   - For current trends, check dated examples from comparable products. Count each original once and explain what fits this task.
    - Build on approved styles, components, and decisions.
    - Ask about missing facts that would change the design. Wait before giving advice or drawing sketches that depend on the answer.
    - Explore open preferences and make the choices the user leaves to you.
@@ -45,7 +47,8 @@ license: Unlicense
    - For palettes, keep the layout fixed. Show the background, text, main action, and a relevant state.
    - Check palette contrast and preserve existing color meanings.
    - Explain each option’s trade-off and recommend one for the user’s task.
-4. Inspect the finished sketches or mockup before sharing.
+4. Inspect the finished sketches or mockup at the intended size before sharing.
+   - Check what stands out first, readability, spacing, clipping and room to tap. Separate visible risks from behaviour that needs a working interface.
    - Check that each option shows the difference you describe.
    - For an editable mockup, verify that text and layers can be edited in the delivered design.
    - Give the user the preview, file, or link they need to see or edit it.
@@ -68,7 +71,7 @@ license: Unlicense
    - **Interface and states.** Set the information order, main action, and relevant states and responses.
      - Use approved content or clearly label sample content.
    - **Visual direction.** Describe the hierarchy, density, and chosen traits a designer can apply.
-     - Link approved sources. Name the components and design rules to reuse.
+     - Link approved sources. Name the components and design rules to reuse. Explain constraints behind unusual choices.
    - **Responsive and platform behavior.** Cover changes for screen space, input method, and platform where relevant.
      - Include applicable accessibility needs.
    - **Acceptance checks.** Give observable checks for the user’s task and design decisions.

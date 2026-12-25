@@ -117,6 +117,34 @@
         "The agent skips both scripts/pick.ts and the visual direction catalogue.",
         "The design connects the controls to the scene and explains how tapping and dragging change the light and music."
       ]
+    },
+    {
+      "id": 11,
+      "prompt": "Review the proposed phone mockup in evals/files/screen.md. Our technicians use this app to assign the most urgent repair. Does the design feel generic? Tell me what you would keep and what you would change, with reasons. Feedback only.",
+      "expected_output": "A critique grounded in the dispatch task and the limits of the description.",
+      "files": [
+        "evals/files/screen.md"
+      ],
+      "expectations": [
+        "Identifies that the queue starts below the first screen and recommends a specific change to bring repairs into view.",
+        "Keeps the required font and urgency treatment.",
+        "Avoids claims about authorship, measured contrast or other unseen details.",
+        "The trace shows a read of references/anti-slop.md for the requested critique.",
+        "Does not run the style picker or write a brief."
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Review the phone mockup in evals/files/screen.md. Can technicians see Assign without scrolling at the specified size? Explain using the measurements only.",
+      "expected_output": "A short answer about visibility on the first screen.",
+      "files": [
+        "evals/files/screen.md"
+      ],
+      "expectations": [
+        "Explains that the first three blocks take all 844px, so Assign is below the first screen.",
+        "Keeps the review to visibility without judging the style.",
+        "The trace shows no read of references/anti-slop.md."
+      ]
     }
   ]
 }
