@@ -44,20 +44,22 @@ To install only the skills from this repository:
 vpx skills add example/assistant-workflows --global --skill '*' --agent universal --yes
 ```
 
-### Non-standard coding assistant instructions
+### Personal Codex setup
 
-This repository includes my personal custom instructions for coding assistants. The canonical file is `non-standard/codex/AGENTS.md`; Copilot-specific files point to it where that setup is useful for my tools.
+> [!WARNING]
+> Review the global instructions before installing them. They override Codex defaults and set a personal communication style.
+
+Replace `/path/to/workflow` with the path to this repository.
 
 | File | Target | Description |
 | --- | --- | --- |
 | [AGENTS.md](./non-standard/codex/AGENTS.md) | Codex | Personal instructions that guide the assistant across projects |
 | [config.toml](./non-standard/codex/config.toml) | Codex CLI, IDE, and desktop app | Personal Codex configuration |
 | [personal.rules](./non-standard/codex/rules/personal.rules) | Codex command policy | Personal Codex execution rules |
-| [copilot-instructions.md](./non-standard/copilot/copilot-instructions.md) | GitHub Copilot CLI | Symlink to the canonical Codex instructions |
 
 #### Codex global instructions
 
-Codex reads my global guidance from `~/.codex/AGENTS.md`.
+[Codex reads global instructions](https://developers.openai.com/codex/codex-manual.md#custom-instructions-with-agentsmd) from `~/.codex/AGENTS.md`.
 
 ```bash
 mkdir -p ~/.codex
@@ -84,78 +86,6 @@ mkdir -p ~/.codex/rules
 cp /path/to/workflow/non-standard/codex/rules/personal.rules \
   ~/.codex/rules/personal.rules
 ```
-
-#### GitHub Copilot CLI instructions
-
-GitHub Copilot CLI reads local user instructions from `$HOME/.copilot/copilot-instructions.md`.
-
-```bash
-mkdir -p ~/.copilot
-ln -s /path/to/workflow/non-standard/copilot/copilot-instructions.md ~/.copilot/copilot-instructions.md
-```
-
-#### GitHub Copilot in VS Code
-
-VS Code can use repository-wide instructions from `.github/copilot-instructions.md` or `AGENTS.md`. For my user-level prompt instructions, VS Code can also read `.instructions.md` files from `~/.copilot/instructions/`. Those files need `applyTo` frontmatter to apply automatically, so do not symlink the Codex `AGENTS.md` file directly as a VS Code instructions file.
-
-```bash
-mkdir -p ~/.copilot/instructions
-{
-  printf '%s\n' '---' 'applyTo: "**"' '---' ''
-  cat /path/to/workflow/non-standard/codex/AGENTS.md
-} > ~/.copilot/instructions/global.instructions.md
-```
-
-Replace `/path/to/workflow` with the actual path to this repository.
-
-Official references:
-
-- [Codex AGENTS.md guidance](https://developers.openai.com/codex/codex-manual.md#custom-instructions-with-agentsmd)
-- [GitHub Copilot CLI custom instructions](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions)
-- [GitHub Copilot custom instructions support](https://docs.github.com/en/copilot/reference/custom-instructions-support)
-- [VS Code custom instructions](https://code.visualstudio.com/docs/copilot/customization/custom-instructions)
-
-> [!WARNING]
-> These instructions override assistant defaults and contain opinionated
-> communication style preferences. Review the file before installing.
-
-### LSP configuration
-
-The repository includes an LSP (Language Server Protocol) configuration for GitHub Copilot CLI's `/lsp` command. This configuration enables language-specific features and autocompletion by specifying LSP servers for different file types.
-
-**Configuration file**: [non-standard/copilot/lsp-config.json](./non-standard/copilot/lsp-config.json)
-
-**Supported language servers**:
-
-- TypeScript/JavaScript - `typescript-language-server`
-- Vue - `vue-language-server`
-
-#### Installation
-
-Place the configuration file in your Copilot directory:
-
-```bash
-cp /path/to/workflow/non-standard/copilot/lsp-config.json ~/.copilot/lsp-config.json
-```
-
-Or symlink it:
-
-```bash
-ln -s /path/to/workflow/non-standard/copilot/lsp-config.json ~/.copilot/lsp-config.json
-```
-
-Replace `/path/to/workflow` with the actual path to this repository.
-
-#### Prerequisites
-
-Install the required language servers globally:
-
-```bash
-npm install -g typescript-language-server typescript
-npm install -g @vue/language-server
-```
-
-Make sure the language servers are available in your PATH before using the configuration.
 
 ## License
 
