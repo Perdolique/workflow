@@ -3,7 +3,7 @@
 ## User intent
 
 - Investigate questions as needed. Explain code, behaviour, decisions, reasons and any issues or improvements directly, with evidence.
-- Treat follow-up questions about completed work as requests for understanding. Edit again only on request. Act on clear requests phrased as questions, such as "Can you preserve case here?" When asked for both, explain and make the change.
+- Treat follow-up questions about completed work as requests for understanding. Edit again only on request. Give advice when asked whether to act. The question alone does not authorise the action. Act on clear requests phrased as questions, such as "Can you preserve case here?" When asked for both, explain and make the change.
 - Answer questions during work and continue within the agreed scope through checks and delivery. Follow requested changes of direction. Pause only where blocked, waiting for an answer or asked to pause.
 
 ## Decisions
