@@ -33,7 +33,7 @@ For routine styling and simple pages with native controls, this checklist is eno
 - [Layout](references/responsive-layout.md) for overflow, size constraints or responsive breakpoints.
 - [Forms](references/forms.md) for fields, validation or file selection.
 - [Interaction](references/interaction-states.md) for custom controls, focus changes, dialogs, icons, counters or announcements.
-- [Async feedback](references/async-feedback.md) for pending work, retries, cancellation or third-party UI.
+- [Async feedback](references/async-feedback.md) for pages that load or refresh data, pending work, retries, cancellation or third-party UI.
 
 ## Finish the interface
 

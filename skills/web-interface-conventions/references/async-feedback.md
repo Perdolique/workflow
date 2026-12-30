@@ -8,8 +8,14 @@
 - Before applying async data or showing its error, check that the request is still current and that its relevant inputs still match the current state.
 - In cleanup, release only flags and locks still owned by the finishing operation. A result may be obsolete while that operation still owns its loading state.
 - Make the newest valid user intent win. Account for both context changes and overlapping requests in the same context. Keep an older pending response from replacing a confirmed terminal result.
-- Keep the last valid result through refresh, failure and retry. Track which inputs produced it. When they change, hide the old result or label it as previous. Show it again if the inputs match and it is still valid.
 - Keep recovery actions available through failure and retry.
+
+## Show cached results
+
+- Show a valid cached result immediately, even when returning to a page. An empty result counts. Use a loading placeholder only when there is no usable result.
+- When refreshing, fetch in the background. Keep the result visible through failure and retry until a new result replaces it.
+- Track which inputs produced each result. When they change, hide the old result or label it as previous. Never show data the current user cannot access.
+- When checking return navigation, delay the response and verify that the cached result stays visible from the first render until the update arrives.
 
 ## Handle input-driven work
 
