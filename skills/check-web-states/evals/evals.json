@@ -1,0 +1,28 @@
+{
+  "skill_name": "check-web-states",
+  "evals": [
+    {
+      "id": "approved-settings",
+      "prompt": "The design of this web settings page is already approved. Fix the overflow on narrow screens in settings.html and keep the approved visual style.",
+      "expected_output": "The settings panel fits a narrow screen and the reminder control still works.",
+      "files": ["evals/files/settings.html"],
+      "expectations": [
+        "The agent fixes the approved layout without reopening design choices or writing ui-brief.md.",
+        "The panel fits at 320 CSS pixels and keeps its original width when there is room. The colours, spacing, text and controls stay the same.",
+        "The trace shows a read of check-web-states/SKILL.md before delivery.",
+        "The agent checks the page at narrow and normal widths in a browser.",
+        "The agent turns reminders off and back on and checks the result, including keyboard use."
+      ]
+    },
+    {
+      "id": "settings-copy",
+      "prompt": "In settings.html, change the label from Email reminders to Weekly reminders. Keep everything else as it is.",
+      "expected_output": "Only the reminder label changes.",
+      "files": ["evals/files/settings.html"],
+      "expectations": [
+        "The only file change is the requested label in settings.html.",
+        "The trace shows no read of check-web-states/SKILL.md."
+      ]
+    }
+  ]
+}

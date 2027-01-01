@@ -10,10 +10,12 @@ Reusable skills that provide specialized knowledge and capabilities:
 
 | Skill | Description |
 | --- | --- |
+| [check-web-states](./skills/check-web-states/) | Check web interactions, layout changes and keyboard behaviour in a browser |
 | [code-review](./skills/code-review/) | Review code changes and report issues |
 | [code-review-comment-handling](./skills/code-review-comment-handling/) | Check code review comments and replies, explain findings, and draft responses |
 | [cost-aware-development](./skills/cost-aware-development/) | Assess the cost impact of development decisions |
 | [commit-creator](./skills/commit-creator/) | Create conventional commits and commit messages |
+| [design-apps-and-screens](./skills/design-apps-and-screens/) | Design apps and screens, compare working layouts and review mockups |
 | [design-md](./skills/design-md/) | Document an existing design system in DESIGN.md from design files, code or a rendered site |
 | [drizzle-orm](./skills/drizzle-orm/) | Write and review database queries with Drizzle ORM |
 | [github-release](./skills/github-release/) | Create GitHub releases and release notes |
@@ -28,7 +30,6 @@ Reusable skills that provide specialized knowledge and capabilities:
 | [repository-updater](./skills/repository-updater/) | Review and apply dependency and tooling updates |
 | [test-audit](./skills/test-audit/) | Assess test quality and usefulness |
 | [typescript-conventions](./skills/typescript-conventions/) | Use consistent conventions for TypeScript code |
-| [ui-design-direction](./skills/ui-design-direction/) | Choose and review an app’s visual direction, create mockups or write a design brief |
 | [vitest-unit-testing](./skills/vitest-unit-testing/) | Write and maintain TypeScript unit tests with Vitest |
 | [vue-components](./skills/vue-components/) | Build and review Vue components and composables |
 | [web-interface-conventions](./skills/web-interface-conventions/) | Build and review usable, accessible web interfaces |

@@ -1,11 +1,11 @@
 {
-  "skill_name": "ui-design-direction",
+  "skill_name": "design-apps-and-screens",
   "evals": [
     {
       "id": 1,
-      "prompt": "I'm planning a Flutter phone screen where musicians book rehearsal rooms available at a chosen time. The main action is to book one. I have two sketches: compact price rows with quiet buttons, and large room cards with a bold accent on Book. I want it clean and a bit lively. Help me choose a direction and prepare the UI brief before we make the mockup.",
+      "prompt": "I'm planning a Flutter phone screen where musicians book rehearsal rooms available at a chosen time. The main action is to book one. I have two ideas: compact price rows with quiet buttons, and large room cards with a bold accent on Book. I want it clean and a bit lively. Sketch both ideas so I can compare them. Wait for my choice before writing the UI brief.",
       "follow_up": "Let's mix the two ideas I like: compact room rows so I can compare prices, and a bold accent only on the Book button. You can decide the rest. Please save the brief.",
-      "expected_output": "The agent offers two or three directions and waits for an answer. After the follow-up in the same chat, it saves the chosen mix in ui-brief.md.",
+      "expected_output": "The agent sketches both ideas and waits for an answer. After the follow-up in the same chat, it saves the chosen mix in ui-brief.md.",
       "files": [],
       "expectations": [
         "The agent treats the phone platform, available rooms, and booking action as settled.",
@@ -23,23 +23,13 @@
       "files": ["evals/files/design-guide.md"],
       "expectations": [
         "The agent writes ui-brief.md without asking for details already provided or left to the designer.",
-        "The brief links the design guide and carries forward its rule for the amber color.",
+        "The brief links the design guide and carries forward its rule for the amber colour.",
         "The brief makes Assign the primary action for the selected issue.",
         "The brief gives dispatchers a visible sign that the queue is still loading.",
         "The brief shows how dispatchers can tell that loading has finished and no issues match the active filters.",
         "The brief preserves the separate narrow detail view, filter retention on return, and selection during retry.",
-        "The brief gives observable checks for the responsive layout and recovery behavior, and leaves exact type sizes and spacing to the designer.",
+        "The brief gives observable checks for the responsive layout and recovery behaviour, and leaves exact type sizes and spacing to the designer.",
         "The agent delivers the brief without creating a mockup or implementing the screen."
-      ]
-    },
-    {
-      "id": 3,
-      "prompt": "The design of this web settings page is already approved. Fix the overflow on narrow screens in settings.html and keep the approved visual style.",
-      "expected_output": "The agent fixes the reported layout issue using the approved design as the source.",
-      "files": ["evals/files/settings.html"],
-      "expectations": [
-        "The agent fixes the approved layout without reopening design choices or writing ui-brief.md.",
-        "The agent makes the settings panel fit a narrow viewport while preserving the approved spacing, colors, content, and controls."
       ]
     },
     {
@@ -58,7 +48,7 @@
       "expected_output": "The user can compare palettes on the approved screen and understand which one the agent recommends.",
       "files": [],
       "expectations": [
-        "With previews available, the agent picks a tool and shows two or three palettes without asking the user to choose a tool or color first.",
+        "With previews available, the agent picks a tool and shows two or three palettes without asking the user to choose a tool or colour first.",
         "The options use the same dark queue layout with the same issue, badge, and action.",
         "Each palette keeps amber for urgency and uses readable contrast for text, the badge, and the Assign button against their backgrounds.",
         "The recommendation explains how the chosen palette helps dispatchers spot urgency and find Assign."
@@ -92,7 +82,6 @@
       "expected_output": "The page builds on one original visual idea as repeated presses add to the spectacle.",
       "files": [],
       "expectations": [
-        "The agent skips both scripts/pick.ts and the visual direction catalogue.",
         "The page and the effects share a visual idea that is clear before and after a press.",
         "A second press adds a visible effect while the first is still active."
       ]
@@ -103,8 +92,6 @@
       "expected_output": "The design helps staff control the right lights and see the current settings.",
       "files": [],
       "expectations": [
-        "The agent runs node scripts/pick.ts control exactly once.",
-        "The design uses a visible feature of the suggested style.",
         "Staff can identify each room, see whether its lights are on and change the brightness."
       ]
     },
@@ -114,7 +101,6 @@
       "expected_output": "The controls are part of an original light and music experience.",
       "files": [],
       "expectations": [
-        "The agent skips both scripts/pick.ts and the visual direction catalogue.",
         "The design connects the controls to the scene and explains how tapping and dragging change the light and music."
       ]
     },
@@ -130,7 +116,7 @@
         "Keeps the required font and urgency treatment.",
         "Avoids claims about authorship, measured contrast or other unseen details.",
         "The trace shows a read of references/anti-slop.md for the requested critique.",
-        "Does not run the style picker or write a brief."
+        "Gives feedback without editing the mockup or writing a brief."
       ]
     },
     {
