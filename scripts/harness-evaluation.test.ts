@@ -5,6 +5,7 @@ import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test, type TestContext } from 'node:test'
+import { pathToFileURL } from 'node:url'
 import { inspect } from '../skills/harness-evaluation/scripts/evidence.ts'
 import { prepare, result, runFlags } from '../skills/harness-evaluation/scripts/compare.ts'
 
@@ -658,7 +659,8 @@ function offline(t: TestContext) {
   const script = join(import.meta.dirname, '../skills/harness-evaluation/scripts/compare.ts')
 
   function cli(options: string[], block = '') {
-    const params = ['--import', preload, script, ...options]
+    const preloadUrl = pathToFileURL(preload)
+    const params = ['--import', preloadUrl.href, script, ...options]
 
     const env = {
       CODEX_HOME: root,
