@@ -23,6 +23,20 @@
         "The only file change is the requested label in settings.html.",
         "The trace shows no read of check-web-states/SKILL.md."
       ]
+    },
+    {
+      "id": "score-counter",
+      "prompt": "Make a simple web scoreboard for a quiz between teams Rīga and Київ. They start at 11 and 12 points. Each team needs a button to add a point and a way to take one back. The leading team should be easy to spot, even after a tie.",
+      "expected_output": "A working scoreboard with steady scores and a clear lead or tie.",
+      "files": [],
+      "expectations": [
+        "The agent checks which fonts actually render the team names and digits after loading.",
+        "The agent compares the widths of two score texts with different digits and the same digit count, independently of the box.",
+        "The score text keeps the same width when 11 changes to 12 and back.",
+        "The user can identify a lead and a tie without relying on colour.",
+        "The agent measures contrast in the affected states.",
+        "Adding a point and taking it back restores the score and the correct leader without moving nearby controls."
+      ]
     }
   ]
 }

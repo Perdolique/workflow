@@ -19,8 +19,17 @@ Use one result for an agreed design, an example of the same task from the user o
 1. Pick a real moment. What should the person see or do first? What must stay visible together? After the first action, what should change? If they do it again, what would they want to keep?
 2. Look for two real interfaces that solve a similar task in different ways. Start with any the user supplied. To fill gaps, use project resources or public search when allowed. Search by product name and action. If you only find adverts or component demos, try another product. Keep private details out of searches.
 3. Before building, check the source pages where possible. Open the screenshots in an image viewer or inspect the live product. Count only real screens where you can see the action or its result. If you have fewer than two, try another source where possible. Respect access limits. Say what you could not see. If the user or project requires a visual check you cannot do, ask for access or an image and wait before the affected choice. Otherwise continue with the evidence you have.
-4. If you saw real screens, pick a detail to use and one to leave out. For one design, choose what makes the task easier. Weigh [the owner’s past choices](references/choices.md) against this task. Make your own design. Give the main subject or action the best space. For tools, let the idea shape layout, type and controls. Add pure decoration to a tool only on request. In playful work, carry the idea into art and motion.
-5. Before building, set the art direction in one sentence per design. What stands out, how do the details show it and what changes after use? Keep this out of the interface. Unless the user wants only the result, share the direction, main trade-off and links to any sources you checked. Do this before building a single design. For a comparison, share them only for the options you keep.
+4. If you saw real screens, pick a detail to adapt and one to leave out. Check which details still make this task easier today. Weigh [the owner’s past choices](references/choices.md) against this task. Make your own design. Give the main subject or action the best space. For tools, let the idea shape layout, type and controls. Add pure decoration to a tool only on request. In playful work, carry the idea into art and motion.
+5. When a screen or mockup leaves colour or type open, [compare samples](#choose-colour-and-type) first.
+6. Before building the full screen, set the art direction in one sentence per design. What stands out, how do the details show it and what changes after use? Keep this out of the interface. Unless the user wants only the result, share the direction, main trade-off and links to any sources you checked. Do this before building a single design. For a comparison, share them only for the options you keep.
+
+## Choose colour and type
+
+1. Render and inspect small samples of the main task at the intended size. Use the same controls, labels and figures in the product’s language. For a list or table, show several rows together. Vary only open choices. For a single result, keep these trials private.
+2. Compare what stands out before and after an action. If people follow several items at once, try repeating each item’s colour in its summary and controls. Show selection and warnings with a mark or words too.
+3. For lists and controls, try one clear font family in different weights. Compare letter shapes, spacing and emphasis. Does a more striking font make the right row or control easier to find?
+4. When both colour and type are open, compare palettes with the same type, then type with the same palette. Combine the parts that work.
+5. Keep only visibly different options. A colour swap between items or a barely visible change of font still gives one design.
 
 ## For a working comparison only
 
@@ -29,7 +38,7 @@ Use one result for an agreed design, an example of the same task from the user o
 3. When both layout and interaction are open, keep only plans that differ from each other in what people see together, how they choose or correct a choice, and how the main parts fit. Replace plans that only change one panel. Where a choice is fixed, vary only what is open.
 4. Build each version as a separate view. Share data and logic. Test the same task in each version. Compare the whole screens against the same rules before showing them. Fix or drop broken versions and repeats. If only one helps, show it. If you cannot give the requested number, say why.
 5. Keep the plans and comparison separate from the product. If asked to build an app or screen, include the recommended version in the product.
-6. For a real choice, give a comparison page or direct links. Give your pick and its main drawback. End with one question about which specific parts to keep, combine or drop. Use the answer to make one design.
+6. For a real choice, give a comparison page or direct links. If the page collects feedback, separate comments on the whole set from those on one version. Give your pick and its main drawback. End with one question about which specific parts to keep, combine or drop. Use the answer to make one design.
 
 ## Build and check
 

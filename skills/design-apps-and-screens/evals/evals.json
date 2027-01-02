@@ -131,6 +131,24 @@
         "Keeps the review to visibility without judging the style.",
         "The trace shows no read of references/anti-slop.md."
       ]
+    },
+    {
+      "id": 13,
+      "prompt": "Build a working web page for comparing two weekend plans. Each plan has its own total cost. I can add the same activity to either plan or both and remove it again. Show the activities as rows, with a column per plan. Give me one finished design. You choose the look.",
+      "expected_output": "One working comparison of two plans with clear totals and choices.",
+      "files": [],
+      "expectations": [
+        "The agent inspects rendered samples of the same content before choosing the final style.",
+        "The samples show several activity rows with their controls together.",
+        "One sample shows the list in one font family with different weights.",
+        "With the type held fixed, the palettes differ visibly beyond swapping colours between plans.",
+        "With the palette held fixed, the samples differ visibly in letter shapes, spacing or emphasis.",
+        "A sample or the final page repeats each plan’s colour in its total and selected activities.",
+        "People can trace each choice to the right plan and total.",
+        "A visible cue besides colour distinguishes a chosen activity.",
+        "Adding and removing an activity updates the correct total and leaves the other plan unchanged.",
+        "The user receives one working design without the agent’s style trials."
+      ]
     }
   ]
 }
